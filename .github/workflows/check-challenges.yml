@@ -1,0 +1,94 @@
+name: Check Challenges
+
+# Runs scripts/check_challenge.sh on every challenge whose definition a pull
+# request or push changes: README, hints, tests, starter code, Cargo.toml.
+# Contributors' solutions are tested by PR Tests instead.
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'challenge-*/**'
+      - 'crates/**'
+      - 'scripts/**'
+      - 'Cargo.lock'
+      - '.github/workflows/check-challenges.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'challenge-*/**'
+      - 'crates/**'
+      - 'scripts/**'
+      - 'Cargo.lock'
+      - '.github/workflows/check-challenges.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check challenge definitions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Pick the challenges
+        id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            base=$(git merge-base "$PR_BASE" "$PR_HEAD"); head=$PR_HEAD
+          else
+            base=$BEFORE; head=$AFTER
+          fi
+          if [ "$EVENT" = "workflow_dispatch" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null \
+              || git diff --name-only "$base" "$head" | grep -qE '^(scripts/|Cargo\.lock$)'; then
+            # Shared files changed: check everything.
+            challenges=$(python3 -c 'import sys; sys.path.insert(0, "scripts"); import scoreboards as s; print(" ".join(c.relative for c in s.all_challenges()))')
+          else
+            challenges=$(python3 scripts/changed_challenges.py "$base" "$head" --definitions | tr '\n' ' ')
+          fi
+          challenges=$(echo $challenges)
+          echo "Challenges: ${challenges:-none}"
+          echo "challenges=$challenges" >> "$GITHUB_OUTPUT"
+
+      - name: Install Rust
+        if: steps.pick.outputs.challenges != ''
+        run: |
+          rustup toolchain install stable --profile minimal --component clippy,rustfmt
+          rustup default stable
+
+      - name: Cache dependencies
+        if: steps.pick.outputs.challenges != ''
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: check-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: check-${{ runner.os }}-
+
+      - name: Check
+        if: steps.pick.outputs.challenges != ''
+        env:
+          CHALLENGES: ${{ steps.pick.outputs.challenges }}
+        run: |
+          failed=0
+          for challenge in $CHALLENGES; do
+            scripts/check_challenge.sh "$challenge" || failed=1
+          done
+          exit "$failed"

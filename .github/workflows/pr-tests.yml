@@ -1,0 +1,149 @@
+name: PR Tests
+
+# Tests the solutions a pull request adds or changes. Runs with a read-only
+# token: the code under test is whatever the pull request contains.
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - labeled
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-tests-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate submission
+    runs-on: ubuntu-latest
+    outputs:
+      challenges: ${{ steps.check.outputs.challenges }}
+      needs_approval: ${{ steps.check.outputs.needs_approval }}
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check which files it changes
+        id: check
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'manual-approval-granted') }}
+        run: |
+          flags=()
+          if [ "$APPROVED" = "true" ]; then
+            flags+=(--approved)
+          fi
+          python3 scripts/check_pr_files.py "$BASE_SHA" "$HEAD_SHA" "$AUTHOR" "${flags[@]}"
+
+  test:
+    name: Test ${{ matrix.challenge }}
+    needs: validate
+    if: needs.validate.outputs.challenges != '' && needs.validate.outputs.challenges != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        challenge: ${{ fromJson(needs.validate.outputs.challenges) }}
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+
+      - name: Cache dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: pr-tests-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: pr-tests-${{ runner.os }}-
+
+      - name: Run the tests
+        env:
+          CHALLENGE: ${{ matrix.challenge }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          solution=""
+          for dir in "$CHALLENGE"/submissions/*/; do
+            name=$(basename "$dir")
+            if [ "${name,,}" = "${AUTHOR,,}" ] && [ -f "$dir/solution.rs" ]; then
+              solution="$dir/solution.rs"
+            fi
+          done
+          if [ -z "$solution" ]; then
+            echo "No solution.rs from $AUTHOR in $CHALLENGE."
+            exit 1
+          fi
+
+          set +e
+          scripts/run_challenge.sh "$CHALLENGE" "$solution" 2>&1 | tee test-output.txt
+          status=${PIPESTATUS[0]}
+          set -e
+
+          passed=$(grep -cE '^test \S+ \.\.\. ok$' test-output.txt || true)
+          result=$(grep -E '^test result:' test-output.txt | tail -1)
+          {
+            echo "### $CHALLENGE"
+            echo
+            if [ -n "$result" ]; then
+              echo "\`$result\`"
+            else
+              echo "The solution didn't compile, or the tests didn't finish. The log of this step has the details."
+            fi
+            echo
+            echo "Passed tests: **$passed**"
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+  # The one check to require in branch protection, and the one auto-merge
+  # looks at.
+  pr-status:
+    name: pr-status
+    needs: [validate, test]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the results
+        env:
+          VALIDATE: ${{ needs.validate.result }}
+          TEST: ${{ needs.test.result }}
+          NEEDS_APPROVAL: ${{ needs.validate.outputs.needs_approval }}
+        run: |
+          echo "validate: $VALIDATE"
+          echo "test: $TEST"
+          if [ "$VALIDATE" != "success" ]; then
+            if [ "$NEEDS_APPROVAL" = "true" ]; then
+              echo "This pull request changes files outside submissions/<your-username>/solution.rs."
+              echo "A maintainer has to review it and add the manual-approval-granted label."
+            else
+              echo "The pull request changes files it isn't allowed to change."
+            fi
+            exit 1
+          fi
+          if [ "$TEST" = "failure" ] || [ "$TEST" = "cancelled" ]; then
+            echo "Some tests failed."
+            exit 1
+          fi
+          echo "All checks passed."

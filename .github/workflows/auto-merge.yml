@@ -1,0 +1,123 @@
+name: Auto Merge Ready PRs
+
+# Every two hours, squash-merges solution pull requests that are ready:
+# pr-status passed, the pull request has been open for a while, nobody added
+# the do-not-merge label, and it only changes its author's own solution.rs
+# files. That last rule is checked here again, from the main branch, because a
+# pull request can change its own copy of the PR Tests workflow.
+
+on:
+  schedule:
+    - cron: '0 */2 * * *'
+  workflow_dispatch:
+    inputs:
+      min_age_hours:
+        description: 'Only merge pull requests open at least this many hours'
+        required: false
+        default: '12'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: auto-merge
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    name: Merge ready pull requests
+    if: github.repository == 'RezaSi/rust-interview-practice'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+    outputs:
+      challenges: ${{ steps.merge.outputs.challenges }}
+    steps:
+      - name: Merge
+        id: merge
+        uses: actions/github-script@v7
+        env:
+          MIN_AGE_HOURS: ${{ github.event.inputs.min_age_hours || '12' }}
+        with:
+          script: |
+            const minAgeMs = Number(process.env.MIN_AGE_HOURS) * 60 * 60 * 1000;
+            const maxMerges = 10;
+            const { owner, repo } = context.repo;
+            const merged = new Set();
+            let mergeCount = 0;
+
+            const solutionPath = (author) => new RegExp(
+              `^(challenge-\\d+|crates/[^/]+/challenge-[^/]+)/submissions/${author}/solution\\.rs$`, 'i');
+
+            const pulls = await github.paginate(github.rest.pulls.list, {
+              owner, repo, state: 'open', base: 'main', per_page: 100,
+            });
+
+            for (const pr of pulls) {
+              if (mergeCount >= maxMerges) break;
+              const label = `#${pr.number} (${pr.user.login})`;
+              if (pr.draft) { core.info(`${label}: draft, skipping`); continue; }
+              if (pr.labels.some((l) => l.name === 'do-not-merge')) { core.info(`${label}: do-not-merge`); continue; }
+              const age = Date.now() - new Date(pr.created_at).getTime();
+              if (age < minAgeMs) { core.info(`${label}: too new`); continue; }
+
+              const files = await github.paginate(github.rest.pulls.listFiles, {
+                owner, repo, pull_number: pr.number, per_page: 100,
+              });
+              const pattern = solutionPath(pr.user.login.replace(/[^A-Za-z0-9-]/g, ''));
+              const foreign = files.filter((f) => !pattern.test(f.filename) || (f.previous_filename && !pattern.test(f.previous_filename)));
+              if (files.length === 0 || foreign.length > 0) {
+                core.info(`${label}: changes more than its author's solution.rs files, leaving it for a maintainer`);
+                continue;
+              }
+
+              const { data: checks } = await github.rest.checks.listForRef({
+                owner, repo, ref: pr.head.sha, check_name: 'pr-status',
+              });
+              const status = checks.check_runs.sort((a, b) => new Date(b.started_at) - new Date(a.started_at))[0];
+              if (!status || status.status !== 'completed' || status.conclusion !== 'success') {
+                core.info(`${label}: pr-status is ${status ? (status.conclusion || status.status) : 'missing'}`);
+                continue;
+              }
+
+              let { data: details } = await github.rest.pulls.get({ owner, repo, pull_number: pr.number });
+              for (let attempt = 0; details.mergeable === null && attempt < 3; attempt++) {
+                await new Promise((resolve) => setTimeout(resolve, 3000));
+                ({ data: details } = await github.rest.pulls.get({ owner, repo, pull_number: pr.number }));
+              }
+              if (details.mergeable !== true || !['clean', 'unstable'].includes(details.mergeable_state)) {
+                core.info(`${label}: not mergeable (${details.mergeable_state})`);
+                continue;
+              }
+
+              try {
+                await github.rest.pulls.merge({
+                  owner, repo, pull_number: pr.number, merge_method: 'squash', sha: pr.head.sha,
+                });
+              } catch (error) {
+                core.warning(`${label}: merge failed: ${error.message}`);
+                continue;
+              }
+              mergeCount++;
+              for (const f of files) {
+                merged.add(f.filename.replace(/\/submissions\/.*$/, ''));
+              }
+              core.info(`${label}: merged`);
+            }
+
+            core.setOutput('challenges', [...merged].sort().join(' '));
+            core.summary.addRaw(`Merged ${mergeCount} pull request(s).`).write();
+
+  # Merges made with the workflow's token don't trigger the push event, so the
+  # scoreboards are updated here.
+  scoreboards:
+    name: Update scoreboards
+    needs: merge
+    if: needs.merge.outputs.challenges != ''
+    permissions:
+      contents: write
+    uses: ./.github/workflows/update-scoreboards.yml
+    with:
+      challenges: ${{ needs.merge.outputs.challenges }}

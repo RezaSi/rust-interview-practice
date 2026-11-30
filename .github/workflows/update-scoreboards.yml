@@ -1,0 +1,154 @@
+name: Update Scoreboards
+
+# Re-tests the submissions of the challenges that changed, then rebuilds their
+# SCOREBOARD.md files, the leaderboards in README.md and the badges.
+#
+# The work is split in two jobs on purpose. "test" runs submitted code, so it
+# gets a read-only token and no stored credentials. "publish" can write to the
+# repository and never runs submitted code: it checks the scoreboards "test"
+# produced and commits them.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'challenge-*/submissions/**'
+      - 'crates/*/challenge-*/submissions/**'
+  workflow_dispatch:
+    inputs:
+      challenges:
+        description: 'Challenges to re-test, separated by spaces (challenge-5 crates/tokio/challenge-1-spawning-tasks), or "all"'
+        required: true
+        default: all
+  workflow_call:
+    inputs:
+      challenges:
+        description: 'Challenges to re-test, separated by spaces, or "all"'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Re-test submissions
+    if: github.repository == 'RezaSi/rust-interview-practice'
+    runs-on: ubuntu-latest
+    outputs:
+      challenges: ${{ steps.pick.outputs.challenges }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Pick the challenges
+        id: pick
+        env:
+          REQUESTED: ${{ inputs.challenges }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          if [ -n "$REQUESTED" ]; then
+            challenges="$REQUESTED"
+          elif git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            challenges=$(python3 scripts/changed_challenges.py "$BEFORE" "$AFTER" --submissions | tr '\n' ' ')
+          else
+            challenges=all
+          fi
+          challenges=$(echo $challenges)
+          echo "Challenges: ${challenges:-none}"
+          echo "challenges=$challenges" >> "$GITHUB_OUTPUT"
+
+      - name: Install Rust
+        if: steps.pick.outputs.challenges != ''
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - name: Cache dependencies
+        if: steps.pick.outputs.challenges != ''
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: scoreboards-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: scoreboards-${{ runner.os }}-
+
+      - name: Re-test the submissions
+        if: steps.pick.outputs.challenges != ''
+        env:
+          CHALLENGES: ${{ steps.pick.outputs.challenges }}
+        run: |
+          if [ "$CHALLENGES" = "all" ]; then
+            python3 scripts/update_scoreboards.py --all
+          else
+            python3 scripts/update_scoreboards.py $CHALLENGES
+          fi
+          mkdir -p "$RUNNER_TEMP/scoreboards"
+          for scoreboard in challenge-*/SCOREBOARD.md crates/*/challenge-*/SCOREBOARD.md; do
+            [ -f "$scoreboard" ] || continue
+            mkdir -p "$RUNNER_TEMP/scoreboards/$(dirname "$scoreboard")"
+            cp "$scoreboard" "$RUNNER_TEMP/scoreboards/$scoreboard"
+          done
+
+      - name: Hand the scoreboards to the publish job
+        if: steps.pick.outputs.challenges != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: scoreboards
+          path: ${{ runner.temp }}/scoreboards
+          retention-days: 1
+
+  publish:
+    name: Publish scoreboards, leaderboards and badges
+    needs: test
+    if: needs.test.outputs.challenges != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-scoreboards
+      cancel-in-progress: false
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Fetch the new scoreboards
+        uses: actions/download-artifact@v4
+        with:
+          name: scoreboards
+          path: ${{ runner.temp }}/scoreboards
+
+      - name: Rebuild scoreboards, leaderboards and badges
+        run: |
+          python3 scripts/apply_scoreboards.py "$RUNNER_TEMP/scoreboards"
+          python3 scripts/generate_main_scoreboard.py
+          python3 scripts/generate_contributor_badges.py
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- 'challenge-*/SCOREBOARD.md' 'crates/*/challenge-*/SCOREBOARD.md' README.md badges
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git commit -m "Update scoreboards, leaderboards and badges"
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push failed (attempt $attempt); rebasing on the latest main."
+            sleep "$attempt"
+            git pull --rebase origin main
+          done
+          echo "Couldn't push after 5 attempts."
+          exit 1
