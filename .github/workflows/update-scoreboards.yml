@@ -136,7 +136,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- 'challenge-*/SCOREBOARD.md' 'crates/*/challenge-*/SCOREBOARD.md' README.md badges
+          # Only scoreboards, the README and badges; a pattern that matches
+          # nothing (no crate tracks yet) must not fail the step.
+          git add -- README.md badges $(git ls-files --modified --others --exclude-standard -- '*SCOREBOARD.md')
           if git diff --cached --quiet; then
             echo "Nothing changed."
             exit 0

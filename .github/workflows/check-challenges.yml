@@ -10,7 +10,9 @@ on:
       - main
     paths:
       - 'challenge-*/**'
+      - '!challenge-*/submissions/**'
       - 'crates/**'
+      - '!crates/*/challenge-*/submissions/**'
       - 'scripts/**'
       - 'Cargo.lock'
       - '.github/workflows/check-challenges.yml'
@@ -19,7 +21,9 @@ on:
       - main
     paths:
       - 'challenge-*/**'
+      - '!challenge-*/submissions/**'
       - 'crates/**'
+      - '!crates/*/challenge-*/submissions/**'
       - 'scripts/**'
       - 'Cargo.lock'
       - '.github/workflows/check-challenges.yml'
