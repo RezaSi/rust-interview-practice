@@ -102,9 +102,12 @@ Coding agents write Rust well, which is exactly the problem when you're trying t
 | [`rust-code-review`](.claude/skills/rust-code-review/SKILL.md) | Reviews your solution the way a senior Rust developer would, with the most important fix first |
 | [`rust-interviewer`](.claude/skills/rust-interviewer/SKILL.md) | Runs a mock interview about your solution, changes the problem halfway like real interviewers do, and ends with a scorecard |
 | [`go-to-rust`](.claude/skills/go-to-rust/SKILL.md) | Maps Go concepts to Rust and walks through porting Go code without writing Go in Rust syntax |
+| [`rust-practice`](.claude/skills/rust-practice/SKILL.md) | Lets your agent practice on the challenges itself: it solves them against the tests, reviews its own code and keeps notes on what it learned |
 | [`challenge-author`](.claude/skills/challenge-author/SKILL.md) | The conventions for adding challenges, for contributors and their agents |
 
 Open the repository in your agent and try "I'm stuck on challenge 7", "review my solution to challenge 28" or "interview me on challenge 4".
+
+Agents can practice here too. Ask yours to "practice on the concurrency challenges and tell me what you learned", and it works through them like a student would: tests first, hints only when stuck, a self-review at the end, and notes it can build on next time.
 
 `rust-code-review` and `go-to-rust` are useful outside this repo too. Copy them into `~/.claude/skills/` (or your agent's skills folder) to use them in your own projects.
 

@@ -13,6 +13,15 @@ This repo is for practicing Rust. Every `challenge-N/` and `crates/<crate>/chall
 - When the tests pass, offer a review (`rust-code-review`) or a few interview questions about their solution (`rust-interviewer`).
 - If they mention Go, the `learning.md` of every challenge has a "Coming from Go" section, and the `go-to-rust` skill maps Go concepts to Rust.
 
+## If you're asked to practice yourself
+
+The challenges work as practice for agents too: the tests give a clear verdict, and each `learning.md` shows what an experienced Rust developer would have done differently. When the user asks you to practice, or to work through some challenges or a crate track, follow the `rust-practice` skill:
+
+- Work in a submissions folder the user agrees on, such as `submissions/agent-practice/`, never in someone else's.
+- Solve against the tests before you read `hints.md`, `learning.md` or other submissions.
+- Review your own code once it passes, compare it with `learning.md`, and keep notes on what you learned for the next session.
+- Practice solutions stay local. Commit them or open a pull request only if the user asks, and then under their own GitHub username.
+
 ## Commands
 
 ```bash
@@ -57,6 +66,7 @@ The skills in `.claude/skills/` use the SKILL.md format. Claude Code loads them 
 | Skill | Use it to |
 |-------|-----------|
 | `rust-tutor` | guide someone through a challenge with questions and hints instead of answers |
+| `rust-practice` | practice on the challenges yourself and keep notes on what you learned |
 | `rust-code-review` | review Rust code the way a senior Rust developer would |
 | `rust-interviewer` | run a mock technical interview around a challenge |
 | `go-to-rust` | move Go knowledge, or actual Go code, to idiomatic Rust |
