@@ -39,9 +39,12 @@ jobs:
     outputs:
       challenges: ${{ steps.pick.outputs.challenges }}
     steps:
+      # The latest main, not the commit that started the workflow: when
+      # auto-merge calls this, the solutions it just merged come after that.
       - name: Check out the repository
         uses: actions/checkout@v7
         with:
+          ref: main
           fetch-depth: 0
           persist-credentials: false
 
@@ -119,6 +122,8 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
+        with:
+          ref: main
 
       - name: Fetch the new scoreboards
         uses: actions/download-artifact@v8
