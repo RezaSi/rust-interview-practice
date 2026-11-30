@@ -55,7 +55,25 @@ Our most accomplished Rust developers, ranked by number of challenges completed:
 
 > **Note**: The data below is automatically updated by GitHub Actions when challenge scoreboards change.
 
-No solutions yet. Solve a challenge and open a pull request to be the first one here.
+| 🏅 | Developer | Solved | Rate | Achievement | Progress |
+|:---:|:---:|:---:|:---:|:---:|:---|
+| 🥇 | <img src="https://github.com/RezaSi.png" width="24" height="24" style="border-radius: 50%;"><br/>**[RezaSi](https://github.com/RezaSi)** | **2**/30 | **6.7%** | Beginner | ✅✅⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜<br/>⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
+
+<div align="center">
+
+✅ Completed • ⬜ Not Completed
+
+*All 30 challenges shown in two rows*
+
+</div>
+
+*Updated automatically based on 30 available challenges*
+
+### Challenge Progress Overview
+
+- **Total Challenges Available**: 30
+- **Active Developers**: 1
+- **Most Challenges Solved**: 2 by RezaSi
 
 <!-- END_CLASSIC_LEADERBOARD -->
 ## 🚀 Crate Tracks Leaderboard
