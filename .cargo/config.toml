@@ -1,0 +1,5 @@
+# One target directory for everything in the repo, including the scratch
+# crates that scripts/run_challenge.sh builds for submissions. Dependencies
+# like tokio or serde get compiled once and reused by every challenge.
+[build]
+target-dir = "target"

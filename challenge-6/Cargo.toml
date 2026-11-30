@@ -1,0 +1,20 @@
+[package]
+name = "challenge-6"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Word Frequency Counter"
+difficulty = "Beginner"
+tags = ["strings", "hashmap", "entry-api", "sorting"]
+
+[lib]
+name = "challenge_6"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]

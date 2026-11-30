@@ -1,0 +1,5 @@
+[package]
+name = "web-ui"
+edition = "2024"
+
+[dependencies]

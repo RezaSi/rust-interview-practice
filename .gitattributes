@@ -1,0 +1,7 @@
+*.sh text eol=lf
+*.rs text eol=lf
+
+# Generated files, keep diffs small and line endings stable
+badges/*.svg text eol=lf
+badges/*.json text eol=lf
+badges/*.md text eol=lf

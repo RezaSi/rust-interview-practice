@@ -1,0 +1,20 @@
+[package]
+name = "challenge-8"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Chat Server with Channels"
+difficulty = "Advanced"
+tags = ["channels", "mpsc", "arc-mutex", "drop", "concurrency"]
+
+[lib]
+name = "challenge_8"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]

@@ -1,0 +1,20 @@
+[package]
+name = "challenge-3"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Employee Data Management"
+difficulty = "Beginner"
+tags = ["structs", "methods", "vec", "option", "borrowing"]
+
+[lib]
+name = "challenge_3"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]

@@ -1,0 +1,20 @@
+[package]
+name = "challenge-2"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Reverse a String"
+difficulty = "Beginner"
+tags = ["strings", "utf-8", "iterators"]
+
+[lib]
+name = "challenge_2"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]

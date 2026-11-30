@@ -1,0 +1,20 @@
+[package]
+name = "challenge-4"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Concurrent Graph BFS Queries"
+difficulty = "Intermediate"
+tags = ["graphs", "bfs", "threads", "scoped-threads", "send-sync"]
+
+[lib]
+name = "challenge_4"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]

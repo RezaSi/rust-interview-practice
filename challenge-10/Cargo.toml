@@ -1,0 +1,20 @@
+[package]
+name = "challenge-10"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Polymorphic Shape Calculator"
+difficulty = "Intermediate"
+tags = ["traits", "trait-objects", "display", "floats", "sorting"]
+
+[lib]
+name = "challenge_10"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]

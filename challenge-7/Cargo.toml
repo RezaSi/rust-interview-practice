@@ -1,0 +1,20 @@
+[package]
+name = "challenge-7"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Bank Account with Error Handling"
+difficulty = "Intermediate"
+tags = ["error-handling", "result", "enums", "mutex", "deadlocks"]
+
+[lib]
+name = "challenge_7"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]

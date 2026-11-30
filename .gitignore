@@ -1,0 +1,23 @@
+/target/
+**/target/
+
+# create_submission.sh drops a Cargo.toml next to your solution so you can run
+# `cargo test` in that folder. Only solution.rs belongs in a pull request.
+/challenge-*/submissions/*/Cargo.toml
+/challenge-*/submissions/*/Cargo.lock
+/crates/*/challenge-*/submissions/*/Cargo.toml
+/crates/*/challenge-*/submissions/*/Cargo.lock
+
+# Environment files containing API keys
+.env
+web-ui/.env
+*.env.local
+*.env.production
+
+.DS_Store
+.idea/
+.vscode/
+.cursor/
+
+# Python bytecode from the scripts
+__pycache__/
