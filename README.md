@@ -57,7 +57,7 @@ Our most accomplished Rust developers, ranked by number of challenges completed:
 
 | 🏅 | Developer | Solved | Rate | Achievement | Progress |
 |:---:|:---:|:---:|:---:|:---:|:---|
-| 🥇 | <img src="https://github.com/RezaSi.png" width="24" height="24" style="border-radius: 50%;"><br/>**[RezaSi](https://github.com/RezaSi)** | **3**/30 | **10.0%** | Beginner | ✅✅⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜<br/>⬜⬜⬜⬜⬜✅⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
+| 🥇 | <img src="https://github.com/RezaSi.png" width="24" height="24" style="border-radius: 50%;"><br/>**[RezaSi](https://github.com/RezaSi)** | **4**/30 | **13.3%** | Beginner | ✅✅⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜<br/>⬜⬜⬜⬜⬜✅✅⬜⬜⬜⬜⬜⬜⬜⬜ |
 
 <div align="center">
 
@@ -73,7 +73,7 @@ Our most accomplished Rust developers, ranked by number of challenges completed:
 
 - **Total Challenges Available**: 30
 - **Active Developers**: 1
-- **Most Challenges Solved**: 3 by RezaSi
+- **Most Challenges Solved**: 4 by RezaSi
 
 <!-- END_CLASSIC_LEADERBOARD -->
 ## 🚀 Crate Tracks Leaderboard
