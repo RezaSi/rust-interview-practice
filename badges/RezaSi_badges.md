@@ -1,6 +1,6 @@
 # Rust Interview Practice badges for RezaSi
 
-🌱 **Beginner**: 2 of 30 classic challenges solved.
+🌱 **Beginner**: 3 of 30 classic challenges solved.
 
 Copy any of these into your GitHub profile README. They update by themselves whenever you solve another challenge.
 
