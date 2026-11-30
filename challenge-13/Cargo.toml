@@ -1,0 +1,21 @@
+[package]
+name = "challenge-13"
+edition = "2024"
+rust-version = "1.89"
+
+[package.metadata.challenge]
+title = "SQL Database Operations"
+difficulty = "Intermediate"
+tags = ["sql", "sqlite", "rusqlite", "transactions", "error-handling"]
+
+[lib]
+name = "challenge_13"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]
+rusqlite = { version = "0.43", features = ["bundled"] }

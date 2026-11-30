@@ -1,0 +1,20 @@
+[package]
+name = "challenge-20"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Circuit Breaker Pattern"
+difficulty = "Intermediate"
+tags = ["state-machines", "mutex", "generics", "closures", "resilience"]
+
+[lib]
+name = "challenge_20"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]

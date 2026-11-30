@@ -1,0 +1,20 @@
+[package]
+name = "challenge-19"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Slice Operations"
+difficulty = "Beginner"
+tags = ["slices", "vec", "iterators", "option", "borrowing"]
+
+[lib]
+name = "challenge_19"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]

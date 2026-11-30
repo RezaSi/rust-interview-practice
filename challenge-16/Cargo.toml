@@ -1,0 +1,20 @@
+[package]
+name = "challenge-16"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Performance Optimization"
+difficulty = "Intermediate"
+tags = ["performance", "allocations", "complexity", "borrowing", "hashing"]
+
+[lib]
+name = "challenge_16"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]

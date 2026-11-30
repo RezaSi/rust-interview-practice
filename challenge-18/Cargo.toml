@@ -1,0 +1,20 @@
+[package]
+name = "challenge-18"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Temperature Converter"
+difficulty = "Beginner"
+tags = ["floats", "enums", "match", "display"]
+
+[lib]
+name = "challenge_18"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]

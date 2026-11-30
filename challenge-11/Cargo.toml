@@ -1,0 +1,20 @@
+[package]
+name = "challenge-11"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Concurrent Web Content Aggregator"
+difficulty = "Advanced"
+tags = ["threads", "worker-pool", "fan-out-fan-in", "cancellation", "parsing"]
+
+[lib]
+name = "challenge_11"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]

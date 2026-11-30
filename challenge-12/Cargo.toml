@@ -1,0 +1,20 @@
+[package]
+name = "challenge-12"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "File Processing Pipeline with Advanced Error Handling"
+difficulty = "Advanced"
+tags = ["error-handling", "error-source", "io", "trait-objects", "pipelines"]
+
+[lib]
+name = "challenge_12"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]
