@@ -1,0 +1,38 @@
+[package]
+name = "tokio-challenge-1"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Spawning Tasks"
+difficulty = "Beginner"
+order = 1
+estimated_time = "45-60 min"
+short_description = "Run work at the same time with tokio::spawn, race tasks, and contain blocking code and panics"
+tags = ["tokio", "async", "spawn", "joinset", "spawn-blocking"]
+learning_objectives = [
+    "Run work at the same time with tokio::spawn",
+    "Race tasks with JoinSet and cancel the losers",
+    "Keep blocking work off the runtime with spawn_blocking",
+    "Isolate panics in tasks and read their messages",
+]
+
+[lib]
+name = "tokio_challenge_1"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]
+tokio = { version = "1.54", features = ["rt", "rt-multi-thread", "macros", "time", "sync"] }
+
+[dev-dependencies]
+# Lets the tests pause time and move it forward instantly.
+tokio = { version = "1.54", features = ["test-util"] }
+
+# The starter code doesn't use tokio yet; your solution will.
+[lints.cargo]
+unused_dependencies = "allow"

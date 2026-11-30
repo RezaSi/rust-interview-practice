@@ -1,0 +1,34 @@
+[package]
+name = "tokio-challenge-2"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Channels"
+difficulty = "Intermediate"
+order = 2
+estimated_time = "60-90 min"
+short_description = "Build an actor, a fixed pool of workers and a broadcast topic with Tokio's channels"
+tags = ["tokio", "async", "mpsc", "oneshot", "broadcast", "actors"]
+learning_objectives = [
+    "Own state in an actor task and talk to it over mpsc and oneshot channels",
+    "Know when a channel closes, and why an actor that never stops usually holds its own sender",
+    "Spread work over a fixed number of workers through a bounded channel",
+    "Deliver events to many subscribers with broadcast, and handle the ones that fall behind",
+]
+
+[lib]
+name = "tokio_challenge_2"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]
+tokio = { version = "1.54", features = ["rt", "rt-multi-thread", "macros", "time", "sync"] }
+
+[dev-dependencies]
+# Lets the tests pause time and move it forward instantly.
+tokio = { version = "1.54", features = ["test-util"] }

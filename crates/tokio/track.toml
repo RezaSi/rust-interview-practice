@@ -1,0 +1,22 @@
+name = "tokio"
+display_name = "Tokio"
+description = "The async runtime most Rust network services run on"
+crate_version = "1"
+repository = "https://github.com/tokio-rs/tokio"
+documentation = "https://docs.rs/tokio"
+category = "async"
+prerequisites = ["ownership", "traits", "closures", "async-await"]
+learning_path = [
+    "challenge-1-spawning-tasks",
+    "challenge-2-channels",
+    "challenge-3-timeouts-and-select",
+    "challenge-4-graceful-shutdown",
+]
+tags = ["async", "concurrency", "networking", "channels", "cancellation"]
+estimated_time = "4-6 hours"
+real_world_usage = [
+    "Web servers and APIs",
+    "Proxies and load balancers",
+    "Database drivers and clients",
+    "Message queues and event pipelines",
+]

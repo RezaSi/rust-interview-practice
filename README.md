@@ -257,7 +257,7 @@ Each track is a short series about one crate, from the first steps to the patter
 
 | Track | What you build | Challenges |
 |-------|----------------|:----------:|
-| **[tokio](./crates/tokio)** | Tasks, channels, timeouts and a worker pool that shuts down gracefully | 4 |
+| **[tokio](./crates/tokio)** | Tasks, channels, timeouts and `select!`, and a server that shuts down gracefully | 4 |
 | **[axum](./crates/axum)** | A REST API with routing, middleware, validation and authentication | 4 |
 | **[serde](./crates/serde)** | JSON models, enum representations, custom formats and real-world payloads | 4 |
 | **[clap](./crates/clap)** | Command-line tools with flags, validation, subcommands and config layering | 4 |

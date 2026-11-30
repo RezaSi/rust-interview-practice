@@ -42,6 +42,8 @@ crates/<crate>/
 |------------|--------------|-------------|
 ```
 
+In a crate track the title names the crate too: `# Scoreboard for tokio challenge-1-spawning-tasks`.
+
 The workspace picks up every `challenge-*` folder automatically. A challenge folder without a `Cargo.toml` breaks `cargo` for the whole workspace, so write `Cargo.toml` first.
 
 ## Cargo.toml
@@ -72,20 +74,21 @@ path = "tests/solution_test.rs"
 - No `version` or `publish`: a package without a version can't be published, which is what we want.
 - Keep the `[lib]` and `[[test]]` paths exactly like this. `create_submission.sh` and `scripts/run_challenge.sh` rewrite them to point at a learner's `solution.rs`.
 - The file must stand on its own. No `workspace = true` inheritance, because the runner copies it into a scratch crate outside the workspace.
-- Prefer the standard library. Add a dependency only when the challenge is about that crate or std really has nothing (`regex`, `sha2`). Look up the current version with `cargo info <crate>` and write the major version (`"1"`, or `"0.8"` for 0.x crates). If the crate needs a newer Rust than 1.85, raise `rust-version` to match; the resolver otherwise picks an old release.
+- Prefer the standard library. Add a dependency only when the challenge is about that crate or std really has nothing (`regex`, `sha2`). Look up the current version with `cargo info <crate>` and write its major and minor version (`"1.13"`, or `"0.23"` for 0.x crates). The workspace `Cargo.lock` pins the exact versions that CI and `run_tests.sh` use; a new dependency gets added to it the first time you build. If the crate needs a newer Rust than 1.85, raise `rust-version` to match; the resolver otherwise picks an old release.
 - If the starter code doesn't use a dependency yet (only solutions will), add `[lints.cargo] unused_dependencies = "allow"` with a one-line comment, or learners get a warning before they've written anything.
-- Crate-track packages are named `<crate>-challenge-N` with lib name `<crate>_challenge_N`, and their metadata also has `estimated_time`, `short_description` and `learning_objectives`:
+- Crate-track packages are named `<crate>-challenge-N` with lib name `<crate>_challenge_N`, and their metadata also has `order` (its place in the track), `estimated_time`, `short_description` and `learning_objectives`:
 
 ```toml
 [package.metadata.challenge]
 title = "Spawning Tasks"
 difficulty = "Beginner"
-estimated_time = "30-45 min"
-short_description = "Run work concurrently with tokio::spawn and collect the results."
-tags = ["tasks", "join-handle", "runtime"]
+order = 1
+estimated_time = "45-60 min"
+short_description = "Run work at the same time with tokio::spawn, race tasks, and contain blocking code and panics"
+tags = ["tokio", "async", "spawn", "joinset", "spawn-blocking"]
 learning_objectives = [
-    "Start a runtime and spawn tasks",
-    "Wait for tasks with JoinHandle and JoinSet",
+    "Run work at the same time with tokio::spawn",
+    "Race tasks with JoinSet and cancel the losers",
 ]
 ```
 

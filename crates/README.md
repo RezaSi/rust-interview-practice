@@ -4,7 +4,7 @@ Classic challenges teach the language. Crate tracks teach the libraries you'll m
 
 | Track | Category | Challenges | What you build |
 |-------|----------|:----------:|----------------|
-| [tokio](./tokio) | async | 4 | Tasks, channels, timeouts, and a worker pool that shuts down gracefully |
+| [tokio](./tokio) | async | 4 | Tasks, channels, timeouts and `select!`, and a server that shuts down gracefully |
 | [axum](./axum) | web | 4 | A REST API with routing, middleware, validation and authentication |
 | [serde](./serde) | serialization | 4 | JSON models, enum representations, custom formats, real-world payloads |
 | [clap](./clap) | cli | 4 | CLIs with flags, validation, subcommands and config layering |

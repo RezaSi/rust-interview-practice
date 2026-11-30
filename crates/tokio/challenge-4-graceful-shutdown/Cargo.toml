@@ -1,0 +1,35 @@
+[package]
+name = "tokio-challenge-4"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Graceful Shutdown"
+difficulty = "Advanced"
+order = 4
+estimated_time = "90-120 min"
+short_description = "Run a server loop with a limit on concurrent connections, and shut it down without losing work"
+tags = ["tokio", "async", "shutdown", "cancellation", "joinset", "select"]
+learning_objectives = [
+    "Handle each connection in a task of its own, with a limit on how many run at once",
+    "Tell every running task to wrap up with a CancellationToken",
+    "Give running tasks a grace period, then abort the ones that are left",
+    "Account for how every task ended, panics and aborts included",
+]
+
+[lib]
+name = "tokio_challenge_4"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]
+tokio = { version = "1.54", features = ["rt", "rt-multi-thread", "macros", "time", "sync"] }
+tokio-util = "0.7"
+
+[dev-dependencies]
+# Lets the tests pause time and move it forward instantly.
+tokio = { version = "1.54", features = ["test-util"] }

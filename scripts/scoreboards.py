@@ -32,6 +32,11 @@ class Challenge:
         return self.path.name
 
     @property
+    def display_name(self) -> str:
+        """The name a scoreboard's title uses: challenge-7, or tokio challenge-1-spawning-tasks."""
+        return f"{self.track} {self.name}" if self.track else self.name
+
+    @property
     def relative(self) -> str:
         return self.path.relative_to(ROOT).as_posix()
 
@@ -102,7 +107,7 @@ def write_scoreboard(challenge: Challenge, rows: list[tuple[str, int, int]]) -> 
     """Writes SCOREBOARD.md, best first, then by username."""
     rows = sorted(rows, key=lambda row: (-row[1], row[0].lower()))
     lines = [
-        f"# Scoreboard for {challenge.name}",
+        f"# Scoreboard for {challenge.display_name}",
         "| Username   | Passed Tests | Total Tests |",
         "|------------|--------------|-------------|",
     ]

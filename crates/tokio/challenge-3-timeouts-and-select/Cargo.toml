@@ -1,0 +1,34 @@
+[package]
+name = "tokio-challenge-3"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Timeouts and Select"
+difficulty = "Intermediate"
+order = 3
+estimated_time = "60-90 min"
+short_description = "Put time limits on async work, retry with backoff, and race futures with select!"
+tags = ["tokio", "async", "timeout", "select", "retry", "backoff", "batching"]
+learning_objectives = [
+    "Put a time limit on any future with tokio::time::timeout",
+    "Retry with capped exponential backoff, and count slow attempts as failures",
+    "Race futures with select!, and keep one running across two selects by pinning it",
+    "Write a select! loop whose timer starts with the first item of each batch",
+]
+
+[lib]
+name = "tokio_challenge_3"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]
+tokio = { version = "1.54", features = ["rt", "rt-multi-thread", "macros", "time", "sync"] }
+
+[dev-dependencies]
+# Lets the tests pause time and move it forward instantly.
+tokio = { version = "1.54", features = ["test-util"] }
