@@ -35,6 +35,7 @@ permissions:
 jobs:
   check:
     name: Check challenge definitions
+    timeout-minutes: 45
     runs-on: ubuntu-latest
     steps:
       - name: Check out the repository

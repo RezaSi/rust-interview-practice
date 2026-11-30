@@ -51,6 +51,7 @@ jobs:
   test:
     name: Test ${{ matrix.challenge }}
     needs: validate
+    timeout-minutes: 20
     if: needs.validate.outputs.challenges != '' && needs.validate.outputs.challenges != '[]'
     runs-on: ubuntu-latest
     strategy:

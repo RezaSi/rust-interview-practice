@@ -34,6 +34,7 @@ permissions:
 jobs:
   test:
     name: Re-test submissions
+    timeout-minutes: 180
     if: github.repository == 'RezaSi/rust-interview-practice'
     runs-on: ubuntu-latest
     outputs:
