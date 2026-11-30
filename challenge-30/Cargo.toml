@@ -1,0 +1,20 @@
+[package]
+name = "challenge-30"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Context Management"
+difficulty = "Advanced"
+tags = ["concurrency", "cancellation", "condvar", "arc", "any", "threads"]
+
+[lib]
+name = "challenge_30"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]

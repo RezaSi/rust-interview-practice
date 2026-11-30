@@ -1,0 +1,20 @@
+[package]
+name = "challenge-27"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Generic Data Structures"
+difficulty = "Intermediate"
+tags = ["generics", "traits", "closures", "collections", "option"]
+
+[lib]
+name = "challenge_27"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]

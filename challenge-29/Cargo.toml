@@ -1,0 +1,20 @@
+[package]
+name = "challenge-29"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Rate Limiter"
+difficulty = "Advanced"
+tags = ["concurrency", "mutex", "traits", "default-methods", "time", "fromstr"]
+
+[lib]
+name = "challenge_29"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]

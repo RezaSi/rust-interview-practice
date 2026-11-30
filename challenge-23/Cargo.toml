@@ -1,0 +1,20 @@
+[package]
+name = "challenge-23"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "String Pattern Matching"
+difficulty = "Intermediate"
+tags = ["algorithms", "strings", "kmp", "rabin-karp", "hashing", "utf-8"]
+
+[lib]
+name = "challenge_23"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]

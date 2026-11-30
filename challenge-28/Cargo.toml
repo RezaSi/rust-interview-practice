@@ -1,0 +1,20 @@
+[package]
+name = "challenge-28"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Cache with Multiple Eviction Policies"
+difficulty = "Advanced"
+tags = ["data-structures", "traits", "associated-types", "trait-objects", "mutex", "lru"]
+
+[lib]
+name = "challenge_28"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]

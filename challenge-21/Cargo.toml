@@ -1,0 +1,20 @@
+[package]
+name = "challenge-21"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Binary Search Implementation"
+difficulty = "Beginner"
+tags = ["algorithms", "binary-search", "generics", "recursion"]
+
+[lib]
+name = "challenge_21"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]

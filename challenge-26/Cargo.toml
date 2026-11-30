@@ -1,0 +1,25 @@
+[package]
+name = "challenge-26"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Regular Expression Text Processor"
+difficulty = "Advanced"
+tags = ["regex", "strings", "lifetimes", "cow", "lazylock"]
+
+[lib]
+name = "challenge_26"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]
+regex = "1.13"
+
+# The starter code doesn't use regex yet; your solution will.
+[lints.cargo]
+unused_dependencies = "allow"

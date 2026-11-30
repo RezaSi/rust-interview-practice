@@ -1,0 +1,20 @@
+[package]
+name = "challenge-25"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Graph Algorithms: Shortest Paths"
+difficulty = "Advanced"
+tags = ["algorithms", "graphs", "bfs", "dijkstra", "bellman-ford", "binary-heap", "enums"]
+
+[lib]
+name = "challenge_25"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]
