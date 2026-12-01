@@ -82,7 +82,23 @@ Learn the crates Rust services are built on, one practical challenge at a time.
 
 > **Note**: The data below is automatically updated by GitHub Actions when crate track scoreboards change.
 
-No solutions yet.
+| 🏅 | Developer | Total Solved | Crates | Achievement | Challenge Distribution |
+|:---:|:---:|:---:|:---:|:---:|:---|
+| 🥇 | <img src="https://github.com/RezaSi.png" width="24" height="24" style="border-radius: 50%;"><br/>**[RezaSi](https://github.com/RezaSi)** | **1** | **1** crate | 🌱 Crate Beginner | **serde**: 1 |
+
+<div align="center">
+
+🚀 **Crate Tracks** - Learn the crates Rust services are built on
+
+</div>
+
+### 📦 Per-Crate Progress
+
+#### serde
+
+| Rank | Developer | Completed | Progress |
+|:---:|:---:|:---:|:---|
+| 🥇 | **[RezaSi](https://github.com/RezaSi)** | 1/4 | 🟩🟩⬜⬜⬜⬜⬜⬜⬜⬜ 25% |
 
 <!-- END_CRATE_LEADERBOARD -->
 ## Key Features
