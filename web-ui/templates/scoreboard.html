@@ -1,40 +1,102 @@
 {% extends "base.html" %}
+
 {% block title %}Scoreboard - Rust Interview Practice{% endblock %}
+
+{% block head %}<link rel="stylesheet" href="/static/css/scoreboard.css">{% endblock %}
+
 {% block content %}
-<h1>Scoreboard</h1>
-<p class="muted">From the SCOREBOARD.md files in your copy of the repository. Pull to see the latest.</p>
+<!-- Hero Section -->
+<div class="row mb-4">
+    <div class="col">
+        <div class="hero-section text-center py-4">
+            <div class="hero-content">
+                <h1 class="display-5 fw-bold mb-3">🏆 Main Leaderboard</h1>
+                <p class="lead mb-4">Top developers ranked by completed challenges</p>
 
-<h2>Classic challenges</h2>
-{% if classic %}
-<table class="list">
-  <thead><tr><th>Rank</th><th>User</th><th>Completed</th></tr></thead>
-  <tbody>
-  {% for entry in classic %}
-    <tr>
-      <td>{{ loop.index }}</td>
-      <td><img class="avatar" src="https://github.com/{{ entry[0] }}.png?size=40" alt="" width="20" height="20"> {{ entry[0] }}</td>
-      <td>{{ entry[1] }} / {{ classic_total }}</td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
-{% else %}
-<p class="muted">No solutions yet.</p>
-{% endif %}
+                <div class="d-flex justify-content-center flex-wrap gap-2 mb-3">
+                    <button id="refresh-leaderboard" class="btn btn-light px-4">
+                        <i class="bi bi-arrow-clockwise me-2"></i>Refresh Leaderboard
+                    </button>
+                    <a href="/" class="btn btn-outline-light px-4">
+                        <i class="bi bi-code-slash me-2"></i>Browse Challenges
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
-{% for item in tracks %}
-<h2>{{ item.track.display_name }}</h2>
-{% if item.board %}
-<table class="list">
-  <thead><tr><th>Rank</th><th>User</th><th>Completed</th></tr></thead>
-  <tbody>
-  {% for entry in item.board %}
-    <tr><td>{{ loop.index }}</td><td>{{ entry[0] }}</td><td>{{ entry[1] }} / {{ item.total }}</td></tr>
-  {% endfor %}
-  </tbody>
-</table>
-{% else %}
-<p class="muted">No solutions yet.</p>
-{% endif %}
-{% endfor %}
+<!-- Loading State -->
+<div id="loading-state" class="text-center py-5">
+    <div class="spinner-border text-primary mb-3" role="status">
+        <span class="visually-hidden">Loading leaderboard...</span>
+    </div>
+    <p class="text-muted">Loading leaderboard data...</p>
+</div>
+
+<!-- Leaderboard Content -->
+<div id="leaderboard-content" style="display: none;">
+    <div class="row mb-5" id="podium-section" style="display: none;">
+        <div class="col">
+            <h3 class="text-center mb-4">🥇 Top Champions</h3>
+            <div class="row justify-content-center" id="podium-container"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-trophy me-2"></i>Complete Rankings
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" id="leaderboard-table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-center" style="width: 80px;">Rank</th>
+                                    <th style="width: 200px;">Developer</th>
+                                    <th class="text-center" style="width: 120px;">Solved</th>
+                                    <th class="text-center" style="width: 120px;">Rate</th>
+                                    <th class="text-center" style="width: 150px;">Achievement</th>
+                                    <th>Challenge Progress</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaderboard-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Challenge Legend -->
+<div class="row mt-4" id="legend-section" style="display: none;">
+    <div class="col">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="card-title">
+                    <i class="bi bi-info-circle me-2"></i>Challenge Progress Legend
+                </h6>
+                <div class="row">
+                    <div class="col-md-6">
+                        <small class="text-muted d-flex align-items-center mb-2">
+                            <span class="badge bg-success me-2">✓</span>
+                            Completed (All tests passed)
+                        </small>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted d-flex align-items-center mb-2">
+                            <span class="badge bg-light text-dark me-2">•</span>
+                            Not attempted or incomplete
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

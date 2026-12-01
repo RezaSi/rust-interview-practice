@@ -1,0 +1,195 @@
+/* The challenge page: the editor toolbar, fullscreen mode, tooltips and the reset dialog. */
+
+.editor-fullscreen {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 9999 !important;
+    background: white !important;
+    padding: 20px !important;
+}
+
+.editor-fullscreen .editor-container {
+    height: calc(100vh - 80px) !important;
+}
+
+.editor-toolbar {
+    transition: all 0.2s ease;
+}
+
+.editor-toolbar:hover {
+    background: rgba(255,255,255,1) !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* Editor Status Bar Styling */
+.editor-status-bar {
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    font-size: 11px;
+    transition: all 0.2s ease;
+}
+
+.editor-status-bar:hover {
+    background: rgba(248,249,250,1) !important;
+    box-shadow: 0 -2px 8px rgba(0,0,0,0.05);
+}
+
+/* Custom Tooltip Styling */
+.tooltip {
+    z-index: 10001 !important; /* Above editor toolbar */
+}
+
+.tooltip .tooltip-inner {
+    background-color: #ffffff !important;
+    color: #212529 !important;
+    border: 1px solid #dee2e6 !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+    font-size: 12px !important;
+    padding: 8px 12px !important;
+    border-radius: 6px !important;
+    font-weight: 500 !important;
+}
+
+.tooltip .tooltip-arrow::before {
+    border-top-color: #ffffff !important;
+    border-bottom-color: #ffffff !important;
+    border-left-color: #ffffff !important;
+    border-right-color: #ffffff !important;
+}
+
+.tooltip.bs-tooltip-bottom .tooltip-arrow::before {
+    border-bottom-color: #ffffff !important;
+}
+
+.tooltip.bs-tooltip-top .tooltip-arrow::before {
+    border-top-color: #ffffff !important;
+}
+
+.tooltip.bs-tooltip-end .tooltip-arrow::before {
+    border-right-color: #ffffff !important;
+}
+
+.tooltip.bs-tooltip-start .tooltip-arrow::before {
+    border-left-color: #ffffff !important;
+}
+
+/* Spinning animation for reset button */
+.spin {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Ensure toasts appear above editor */
+.toast-container {
+    z-index: 10000 !important;
+}
+
+/* Enhanced Editor Button Styling */
+#reset-editor-btn, #fullscreen-btn {
+    font-weight: 500;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+#reset-editor-btn:hover, #fullscreen-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25);
+}
+
+#reset-editor-btn:active, #fullscreen-btn:active {
+    transform: translateY(0);
+}
+
+#reset-editor-btn:disabled, #fullscreen-btn:disabled {
+    transform: none;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+#reset-editor-btn::before, #fullscreen-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+}
+
+#reset-editor-btn:hover::before, #fullscreen-btn:hover::before {
+    left: 100%;
+}
+
+/* Custom reset modal styling */
+.reset-modal .modal-content {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+}
+
+.reset-modal .modal-header {
+    background: linear-gradient(135deg, #dc3545, #c82333);
+    color: white;
+    border-radius: 12px 12px 0 0;
+    border-bottom: none;
+}
+
+.reset-modal .modal-title {
+    font-weight: 600;
+}
+
+.reset-modal .btn-close {
+    filter: invert(1);
+}
+
+.reset-modal .code-preview {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    font-size: 12px;
+    max-height: 120px;
+    overflow-y: auto;
+}
+
+.reset-modal .btn-reset-confirm {
+    background: linear-gradient(135deg, #dc3545, #c82333);
+    border: none;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.reset-modal .btn-reset-confirm:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+}
+
+/* After a submission: the thank-you line and the test output */
+.sponsor-cta {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-left: 3px solid #28a745 !important;
+}
+
+.sponsor-cta-button {
+    font-size: 0.8rem;
+    border-radius: 12px;
+}
+
+.sponsor-cta-button i {
+    font-size: 0.7rem;
+}
+
+.test-output {
+    max-height: 420px;
+    overflow: auto;
+    white-space: pre-wrap;
+    font-size: 0.85rem;
+}

@@ -1,25 +1,191 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Rust Interview Practice{% endblock %}</title>
-<link rel="stylesheet" href="/static/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Rust Interview Practice{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+          integrity="sha256-fx038NkLY4U1TCrBDiu5FWPEa9eiZu01EiLryshJbCo=" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"
+          integrity="sha256-ueLuPuhvRHrrsVwU/pUiAM6a/N4Oa4tpO9wJB+pES0I=" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css"
+          integrity="sha512-0aPQyyeZrWj9sCA46UlmWgKOP0mUipLQ6OZXu8l4IcAmD2u31EPEy9VcIMvl7SoAaKe8bLXZhYoMaE/in+gcgA==" crossorigin="anonymous">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/base.css">
+    {% block head %}{% endblock %}
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="/">Rust Interview Practice</a>
-  <nav>
-    <a href="/">Challenges</a>
-    <a href="/scoreboard">Scoreboard</a>
-  </nav>
-</header>
-<main>
-{% block content %}{% endblock %}
-</main>
-<footer>
-  Everything runs on your machine. Code is written to the repository only when you press Save.
-</footer>
-<script src="/static/app.js"></script>
+    <nav class="navbar navbar-expand-md navbar-dark bg-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">Rust Interview Practice</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Challenges</a>
+                    </li>
+                    <li class="nav-item position-relative">
+                        <a class="nav-link" href="/interview">
+                            Interview Simulator
+                            <span class="position-absolute top-0 start-100 translate-middle p-1 bg-secondary border border-light rounded-circle new-indicator-gray nav-new-dot">
+                                <span class="visually-hidden">New</span>
+                            </span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/scoreboard">Scoreboard</a>
+                    </li>
+                </ul>
+                <div class="d-flex">
+                    <div class="profile-container">
+                        <div class="profile-display" id="profile-display" style="display: none;">
+                            <div class="profile-avatar-container" data-bs-toggle="dropdown" aria-expanded="false">
+                                <img id="profile-avatar" class="profile-avatar" src="data:," alt="">
+                                <span id="profile-username" class="profile-username"></span>
+                                <i class="bi bi-chevron-down profile-dropdown-icon"></i>
+                            </div>
+                            <ul class="dropdown-menu profile-dropdown">
+                                <li><h6 class="dropdown-header">
+                                    <i class="bi bi-git me-2"></i>
+                                    <span id="profile-source-text">Auto-detected from git</span>
+                                </h6></li>
+                                <li><hr class="dropdown-divider"></li>
+
+                                <li><h6 class="dropdown-header">
+                                    <i class="bi bi-graph-up me-2"></i>
+                                    Your Progress
+                                </h6></li>
+                                <li class="px-3 py-2">
+                                    <div class="row g-2 text-center">
+                                        <div class="col-4">
+                                            <div class="small text-muted">Attempted</div>
+                                            <div class="fw-bold text-primary fs-5" id="stat-attempted">-</div>
+                                        </div>
+                                        <div class="col-4">
+                                            <div class="small text-muted">Completed</div>
+                                            <div class="fw-bold text-success fs-5" id="stat-completed">-</div>
+                                        </div>
+                                        <div class="col-4">
+                                            <div class="small text-muted">Avg Score</div>
+                                            <div class="fw-bold text-warning fs-5" id="stat-average">-</div>
+                                        </div>
+                                    </div>
+                                    <div class="row g-2 text-center mt-2">
+                                        <div class="col-12">
+                                            <div class="small text-muted">Main Scoreboard Rank</div>
+                                            <div class="fw-bold text-info" id="stat-rank">-</div>
+                                        </div>
+                                    </div>
+                                </li>
+
+                                <li><h6 class="dropdown-header">
+                                    <i class="bi bi-award me-2"></i>
+                                    Your Badge
+                                </h6></li>
+                                <li class="px-3 py-2">
+                                    <div class="badge-section">
+                                        <div class="text-center mb-3">
+                                            <div id="profile-badge-container" style="display: none;">
+                                                <a href="https://github.com/RezaSi/rust-interview-practice" target="_blank" rel="noopener">
+                                                    <img id="profile-badge" src="data:," alt="Rust Interview Practice badge"
+                                                         style="max-width: 100%; height: auto; border-radius: 4px;">
+                                                </a>
+                                            </div>
+                                            <div id="profile-badge-loading" class="text-muted small">
+                                                <i class="bi bi-hourglass-split me-1"></i>Loading badge preview...
+                                            </div>
+                                            <div id="profile-badge-error" style="display: none;" class="text-muted small">
+                                                <i class="bi bi-exclamation-triangle me-1"></i>Badge not available yet
+                                            </div>
+                                        </div>
+
+                                        <div class="badge-copy-section">
+                                            <div class="small text-muted mb-2">Copy &amp; paste into your GitHub profile:</div>
+                                            <div class="input-group input-group-sm">
+                                                <input type="text"
+                                                       id="badge-markdown"
+                                                       class="form-control font-monospace small"
+                                                       readonly
+                                                       aria-label="Badge Markdown"
+                                                       value="[![Rust Interview Practice](https://raw.githubusercontent.com/RezaSi/rust-interview-practice/main/badges/YOUR_USERNAME.svg)](https://github.com/RezaSi/rust-interview-practice)"
+                                                       style="font-size: 0.75rem; line-height: 1.2;">
+                                                <button class="btn btn-outline-secondary"
+                                                        type="button"
+                                                        id="copy-badge-btn"
+                                                        title="Copy badge markdown">
+                                                    <i class="bi bi-clipboard" id="copy-icon"></i>
+                                                </button>
+                                            </div>
+                                            <div class="small text-success mt-1" id="copy-success" style="display: none;">
+                                                <i class="bi bi-check-circle me-1"></i>Copied to clipboard!
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+
+                                <li><a class="dropdown-item" href="https://github.com" target="_blank" rel="noopener" id="view-github-profile">
+                                    <i class="bi bi-github me-2"></i>View GitHub Profile
+                                </a></li>
+                                <li><a class="dropdown-item" href="/scoreboard">
+                                    <i class="bi bi-trophy me-2"></i>View Scoreboard
+                                </a></li>
+                                <li><a class="dropdown-item" href="#" id="refresh-progress">
+                                    <i class="bi bi-arrow-clockwise me-2"></i>Refresh Progress
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="#" id="change-username">
+                                    <i class="bi bi-pencil me-2"></i>Change Username
+                                </a></li>
+                            </ul>
+                        </div>
+                        <div class="profile-loading" id="profile-loading">
+                            <div class="loading-spinner"></div>
+                            <span class="loading-text">Detecting username...</span>
+                        </div>
+                        <div class="username-input-container" id="username-input-container" style="display: none;">
+                            <input type="text" id="username" class="form-control me-2 has-help" placeholder="GitHub Username"
+                                   aria-label="GitHub username" autocomplete="username" spellcheck="false">
+                            <i class="bi bi-question-circle username-help-icon" id="username-help-icon"></i>
+                            <div class="username-help-tooltip" id="username-help-tooltip">
+                                <i class="bi bi-lightbulb me-1"></i>Enter your GitHub username to track progress
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mt-5 flex-grow-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-light py-5 mt-auto">
+        <div class="container">
+            <div class="text-center mb-4">
+                <a href="https://github.com/sponsors/RezaSi" target="_blank" rel="noopener" class="text-muted text-decoration-none sponsor-link">
+                    <i class="bi bi-plus-circle me-2"></i>
+                    Interested in premium sponsorship? Feature your company logo here!
+                </a>
+            </div>
+            <div class="text-center pt-3 footer-tagline">
+                <p class="mb-0 text-muted">Rust Interview Practice - Build your Rust skills with coding challenges</p>
+            </div>
+        </div>
+    </footer>
+
+    {% if page_data is defined %}<script type="application/json" id="page-data">{{ page_data|tojson }}</script>{% endif %}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
+            integrity="sha256-qlPVgvl+tZTCpcxYJFdHB/m6mDe84wRr+l81VoYPTgQ=" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"
+            integrity="sha512-bgHRAiTjGrzHzLyKOnpFvaEpGzJet3z4tZnXGjpsCcqOnAH6VGUx9frc5bcIhKTVLEiCO6vEhNAgx5jtLUYrfA==" crossorigin="anonymous"></script>
+    {% block libraries %}{% endblock %}
+    <script src="/static/js/main.js"></script>
+    <script src="/static/js/base.js"></script>
+    {% for script in scripts|default([]) %}<script src="/static/js/{{ script }}.js"></script>
+    {% endfor %}
 </body>
 </html>

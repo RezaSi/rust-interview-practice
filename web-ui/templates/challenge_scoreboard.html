@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}Challenge {{ challenge.number }} Scoreboard - Rust Interview Practice{% endblock %}
+
+{% block head %}<link rel="stylesheet" href="/static/css/challenge-scoreboard.css">{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="row mb-4">
+    <div class="col">
+        <div class="challenge-hero-section text-center py-4">
+            <div class="challenge-hero-content">
+                <h1 class="display-5 fw-bold mb-3">🏆 Challenge {{ challenge.number }} Scoreboard</h1>
+                <p class="lead mb-3">{{ challenge.title }}</p>
+                <div class="d-flex align-items-center justify-content-center mb-3">
+                    <span class="badge badge-difficulty badge-{{ challenge.difficulty|lower }} me-3 px-3 py-2">
+                        {{ challenge.difficulty }}
+                    </span>
+                    <span class="text-light opacity-75">
+                        <i class="bi bi-people-fill me-1"></i>
+                        <span id="participant-count">{{ participants }}</span> participant{{ "" if participants == 1 else "s" }}
+                    </span>
+                </div>
+
+                <div class="d-flex justify-content-center flex-wrap gap-2 mb-3">
+                    <a href="/challenge/{{ challenge.number }}" class="btn btn-light px-4">
+                        <i class="bi bi-code-slash me-2"></i>Try Challenge
+                    </a>
+                    <a href="/scoreboard" class="btn btn-outline-light px-4">
+                        <i class="bi bi-trophy me-2"></i>Main Leaderboard
+                    </a>
+                    <button id="refresh-scoreboard" class="btn btn-outline-light px-4">
+                        <i class="bi bi-arrow-clockwise me-2"></i>Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Performance Stats -->
+<div class="row mb-4" id="stats-section">
+    <div class="col-md-3 col-6 mb-3">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <div class="stat-icon">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <h4 class="mb-0" id="total-participants">{{ participants }}</h4>
+                <small class="text-muted">Total Participants</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6 mb-3">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <div class="stat-icon text-success">
+                    <i class="bi bi-check-circle-fill"></i>
+                </div>
+                <h4 class="mb-0" id="completed-count">{{ completed }}</h4>
+                <small class="text-muted">Completed</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6 mb-3">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <div class="stat-icon text-warning">
+                    <i class="bi bi-graph-up"></i>
+                </div>
+                <h4 class="mb-0" id="completion-rate">{{ rate }}%</h4>
+                <small class="text-muted">Success Rate</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6 mb-3">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <div class="stat-icon text-info">
+                    <i class="bi bi-speedometer2"></i>
+                </div>
+                <h4 class="mb-0" id="difficulty-level">{{ challenge.difficulty }}</h4>
+                <small class="text-muted">Difficulty</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scoreboard Content -->
+<div id="scoreboard-content">
+    {% if entries %}
+    <div class="row mb-5" id="podium-section">
+        <div class="col">
+            <h3 class="text-center mb-4">🥇 Top Performers</h3>
+            <div class="row justify-content-center" id="podium-container">
+                {% for entry in entries[:3] %}
+                <div class="col-md-4 mb-3">
+                    <div class="card challenge-podium-card {{ loop.cycle('first', 'second', 'third') }} text-center p-3">
+                        <div class="challenge-podium-rank {{ loop.cycle('first', 'second', 'third') }}">{{ loop.cycle('🥇', '🥈', '🥉') }}</div>
+                        <img src="https://github.com/{{ entry.username }}.png" alt=""
+                             class="rounded-circle mx-auto mb-3" style="width: 80px; height: 80px; border: 3px solid white;">
+                        <h5 class="mb-2">{{ entry.username }}</h5>
+                        <p class="mb-2"><strong>{% if entry.completed %}Challenge Solved{% else %}{{ entry.passed }}/{{ entry.total }} tests passed{% endif %}</strong></p>
+                        {% if entry.submittedAt %}
+                        <p class="mb-0 small">Submitted: <span class="local-date" data-date="{{ entry.submittedAt }}">{{ entry.submittedAt[:10] }}</span></p>
+                        {% endif %}
+                        <div class="mt-2">
+                            <span class="badge bg-primary achievement-badge">{% if entry.completed %}🔥 Champion{% else %}💪 In Progress{% endif %}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-list-ol me-2"></i>All Participants
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" id="scoreboard-table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-center" style="width: 80px;">Rank</th>
+                                    <th style="width: 250px;">Developer</th>
+                                    <th class="text-center" style="width: 120px;">Status</th>
+                                    <th class="text-center" style="width: 150px;">Submitted</th>
+                                    <th class="text-center" style="width: 120px;">Achievement</th>
+                                </tr>
+                            </thead>
+                            <tbody id="scoreboard-tbody">
+                                {% for entry in entries %}
+                                <tr class="participant-row">
+                                    <td class="text-center">
+                                        <div class="challenge-rank-badge {% if loop.index == 1 %}top-1{% elif loop.index <= 3 %}top-3{% elif loop.index <= 10 %}top-10{% else %}other{% endif %}">
+                                            {% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif loop.index == 3 %}🥉{% else %}{{ loop.index }}{% endif %}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <img src="https://github.com/{{ entry.username }}.png" alt=""
+                                                 class="avatar-small me-3"
+                                                 style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid #e9ecef;">
+                                            <div>
+                                                <div class="fw-bold">{{ entry.username }}</div>
+                                                <a href="https://github.com/{{ entry.username }}" target="_blank" rel="noopener"
+                                                   class="small text-muted text-decoration-none">
+                                                    <i class="bi bi-github"></i> View Profile
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        {% if entry.completed %}
+                                        <span class="badge bg-success">🎉 SOLVED</span>
+                                        {% else %}
+                                        <span class="badge bg-warning text-dark">{{ entry.passed }}/{{ entry.total }} passed</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        {% if entry.submittedAt %}
+                                        <div class="small local-date" data-date="{{ entry.submittedAt }}">{{ entry.submittedAt[:10] }}</div>
+                                        <div class="small text-muted local-time" data-date="{{ entry.submittedAt }}"></div>
+                                        {% else %}
+                                        <div class="small text-muted">-</div>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-primary achievement-badge">{% if entry.completed %}🔥 Champion{% else %}💪 In Progress{% endif %}</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="row">
+        <div class="col">
+            <div class="card shadow-sm">
+                <div class="card-body text-center py-5">
+                    <div class="empty-state">
+                        <i class="bi bi-trophy" style="font-size: 4rem; color: #6c757d; margin-bottom: 1rem;"></i>
+                        <h4 class="text-muted mb-3">No Submissions Yet</h4>
+                        <p class="text-muted mb-4">Be the first to solve <strong>Challenge {{ challenge.number }}</strong> and claim the top spot!</p>
+                        <a href="/challenge/{{ challenge.number }}" class="btn btn-primary btn-lg">
+                            <i class="bi bi-code-slash me-2"></i>Start Challenge
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

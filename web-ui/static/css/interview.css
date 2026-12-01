@@ -1,0 +1,16 @@
+/* The interview simulator: the tabs over the problem and the AI assistant */
+#sidebar-tabs .nav-link {
+    background: transparent;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+#sidebar-tabs .nav-link.active {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+}
+
+/* The header of the running interview. Not Bootstrap's bg-gradient class: its
+   !important background-image would hide this gradient. */
+.interview-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}

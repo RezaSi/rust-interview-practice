@@ -1,34 +1,346 @@
 {% extends "base.html" %}
+
+{% block head %}<link rel="stylesheet" href="/static/css/home.css">{% endblock %}
+
 {% block content %}
-<section class="intro">
-  <h1>Practice Rust the way you'll use it at work</h1>
-  <p>Pick a challenge, write your solution in the editor, and run the same tests the scoreboard uses. When they pass, save it to your submissions folder and open a pull request.</p>
-</section>
+<!-- Hero Section -->
+<div class="row mb-4">
+    <div class="col">
+        <div class="hero-section text-center py-4">
+            <div class="hero-content">
+                <h1 class="display-5 fw-bold mb-3">Rust Interview Practice</h1>
+                <p class="lead mb-4">Master Rust programming with hands-on coding challenges</p>
 
-<h2>Classic challenges</h2>
-<table class="list">
-  <thead><tr><th>#</th><th>Challenge</th><th>Difficulty</th><th>Topics</th><th>Solved by</th></tr></thead>
-  <tbody>
-  {% for item in classic %}
-    <tr>
-      <td>{{ item.challenge.number }}</td>
-      <td><a href="/challenge/{{ item.challenge.id }}">{{ item.challenge.title }}</a></td>
-      <td><span class="badge {{ item.challenge.difficulty|lower }}">{{ item.challenge.difficulty }}</span></td>
-      <td class="tags">{{ item.challenge.tags|join(", ") }}</td>
-      <td>{{ item.solved }}</td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
+                <div class="d-flex justify-content-center flex-wrap gap-2 mb-4">
+                    <a href="#challenges" class="btn btn-light px-4">
+                        <i class="bi bi-play-circle me-2"></i>Browse Challenges
+                    </a>
+                    <a href="https://github.com/RezaSi/rust-interview-practice" class="btn btn-outline-light px-4" target="_blank" rel="noopener">
+                        <i class="bi bi-github me-2"></i>View Source
+                    </a>
+                </div>
 
-<h2>Crate tracks</h2>
-<div class="cards">
-{% for item in tracks %}
-  <a class="card" href="/tracks/{{ item.track.name }}">
-    <h3>{{ item.track.display_name }}</h3>
-    <p>{{ item.track.description }}</p>
-    <p class="muted">{{ item.count }} challenges</p>
-  </a>
-{% endfor %}
+                <div class="github-stats d-flex align-items-center flex-wrap">
+                    <div class="d-inline-flex align-items-center">
+                        <span class="gh-star">
+                            <a class="gh-star-btn" href="https://github.com/RezaSi/rust-interview-practice"
+                               target="_blank" rel="noopener"
+                               aria-label="Star RezaSi/rust-interview-practice on GitHub">
+                                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                                    <path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"></path>
+                                </svg>Star
+                            </a>
+                            <a class="gh-star-count d-none" id="gh-star-count"
+                               href="https://github.com/RezaSi/rust-interview-practice"
+                               target="_blank" rel="noopener" aria-label="star count"></a>
+                        </span>
+                    </div>
+
+                    <a href="https://github.com/sponsors/RezaSi"
+                       class="btn btn-sm btn-sponsor d-inline-flex align-items-center px-3 py-2"
+                       target="_blank" rel="noopener"
+                       title="Support this project">
+                        <i class="bi bi-heart-fill me-2" style="font-size: 0.8rem;"></i>
+                        Sponsor
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h2>Improve Your Rust Skills</h2>
+                        <p class="mb-0">Each challenge includes detailed problem statements, test cases, and learning materials to help you master key Rust concepts for technical interviews.</p>
+                    </div>
+                    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                        <div class="d-flex justify-content-md-end flex-wrap gap-2">
+                            <span class="badge bg-primary rounded-pill py-2 px-3 fs-6">Hands-on Practice</span>
+                            <span class="badge bg-info text-white rounded-pill py-2 px-3 fs-6">Learning Materials</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Challenge Types Navigation -->
+<div class="row mb-4" id="challenges">
+    <div class="col">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white border-bottom-0">
+                <ul class="nav nav-pills card-header-pills justify-content-center" id="challengeTypeTabs" role="tablist">
+                    <li class="nav-item me-2" role="presentation">
+                        <button class="nav-link active px-4 py-2 fw-semibold"
+                                id="algorithm-tab"
+                                data-bs-toggle="pill"
+                                data-bs-target="#algorithm-challenges"
+                                type="button"
+                                role="tab">
+                            <i class="bi bi-cpu me-2"></i>Classic Challenges
+                            <span class="badge bg-primary ms-2">{{ classic|length }}</span>
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link px-4 py-2 fw-semibold position-relative"
+                                id="package-tab"
+                                data-bs-toggle="pill"
+                                data-bs-target="#package-challenges"
+                                type="button"
+                                role="tab"
+                                data-bs-placement="top"
+                                data-bs-title="🚀 New! Try real-world crate challenges"
+                                data-bs-custom-class="package-tooltip">
+                            <i class="bi bi-box-seam me-2"></i>Crate Mastery
+                            <span class="badge bg-success ms-2">{{ tracks|length }}</span>
+                            <span class="position-absolute top-0 start-100 translate-middle p-1 bg-warning border border-light rounded-circle new-indicator nav-new-dot" id="package-new-indicator">
+                                <span class="visually-hidden">New</span>
+                            </span>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="tab-content mt-4" id="challengeTypeContent">
+            <!-- Classic Challenges Tab -->
+            <div class="tab-pane fade show active" id="algorithm-challenges" role="tabpanel">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <div>
+                        <h3 class="mb-1">Classic Challenges</h3>
+                        <p class="text-muted mb-0">Classic coding interview problems to master fundamental concepts</p>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <div class="btn-group" role="group" aria-label="Filter by difficulty">
+                            <button class="btn btn-sm btn-outline-secondary active" id="filter-all">All</button>
+                            <button class="btn btn-sm btn-outline-success" id="filter-beginner">Beginner</button>
+                            <button class="btn btn-sm btn-outline-warning" id="filter-intermediate">Intermediate</button>
+                            <button class="btn btn-sm btn-outline-danger" id="filter-advanced">Advanced</button>
+                        </div>
+                        <select class="form-select form-select-sm" id="sort-select" style="width: auto;" aria-label="Sort challenges">
+                            <option value="difficulty" selected>Difficulty</option>
+                            <option value="id-asc">Number ↑</option>
+                            <option value="id-desc">Number ↓</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4" id="classic-challenges-container">
+                    {% for challenge in classic %}
+                    <div class="col challenge-item" data-difficulty="{{ challenge.difficulty }}" data-id="{{ challenge.number }}" data-attempted="{{ 'true' if challenge.attempted else 'false' }}">
+                        <div class="card h-100 shadow-sm hover-shadow {{ challenge.card_class }}">
+                            <div class="card-header py-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="badge {% if challenge.difficulty == 'Beginner' %}bg-success{% elif challenge.difficulty == 'Intermediate' %}bg-warning{% else %}bg-danger{% endif %} rounded-pill">{{ challenge.difficulty }}</span>
+                                    <span class="badge bg-secondary rounded-pill">Challenge #{{ challenge.number }}</span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title">{{ challenge.title }}</h5>
+                                <div class="card-text challenge-description">
+                                    <p class="text-muted">{{ challenge.excerpt }}</p>
+                                </div>
+                                <div class="d-flex mt-3 gap-2">
+                                    <span class="badge bg-light text-dark border"><i class="bi bi-book"></i> Learning Materials</span>
+                                    <span class="badge bg-light text-dark border"><i class="bi bi-code-slash"></i> Test Cases</span>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-transparent">
+                                <div class="d-flex justify-content-between">
+                                    <a href="/challenge/{{ challenge.number }}" class="btn btn-primary">Start Challenge</a>
+                                    <a href="/scoreboard/{{ challenge.number }}" class="btn btn-outline-secondary">Scoreboard</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Crate Challenges Tab -->
+            <div class="tab-pane fade" id="package-challenges" role="tabpanel">
+                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                    <div>
+                        <h3 class="mb-1">Real-World Crate Challenges</h3>
+                        <p class="text-muted mb-0">Master popular Rust crates used in production</p>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <div class="btn-group flex-wrap" role="group" aria-label="Filter by category">
+                            <button class="btn btn-sm btn-outline-secondary active" id="package-filter-all">All Crates</button>
+                            <button class="btn btn-sm btn-outline-info" id="package-filter-web">Web</button>
+                            <button class="btn btn-sm btn-outline-warning" id="package-filter-cli">CLI</button>
+                            <button class="btn btn-sm btn-outline-primary" id="package-filter-async">Async</button>
+                            <button class="btn btn-sm btn-outline-success" id="package-filter-serialization">Serialization</button>
+                        </div>
+                        <select class="form-select form-select-sm" id="package-sort-select" style="width: auto;" aria-label="Sort crates">
+                            <option value="popularity" selected>Popularity</option>
+                            <option value="name">Name</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row row-cols-1 row-cols-lg-2 g-4" id="packages-container">
+                    {% for item in tracks %}
+                    {% set track = item.track %}
+                    <div class="col">
+                        <div class="card h-100 shadow-sm hover-shadow package-card border-0" data-category="{{ track.category }}" data-popularity="{{ track.stars }}" data-name="{{ track.display_name }}">
+                            <div class="card-header {{ item.gradient }} text-white border-0">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi {{ item.icon }} me-2 fs-4"></i>
+                                        <div>
+                                            <h5 class="mb-0 fw-bold">{{ track.display_name }}</h5>
+                                            <small class="opacity-75">{{ track.description }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="d-flex align-items-center justify-content-end mb-1">
+                                            <i class="bi bi-star-fill text-warning me-1"></i>
+                                            <span class="fw-semibold">{{ item.stars }}</span>
+                                        </div>
+                                        <span class="badge bg-light text-dark">{{ track.category }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    {% if track.tags %}
+                                    <div class="d-flex flex-wrap gap-1 mb-2">
+                                        {% for tag in track.tags %}
+                                        <span class="badge bg-info bg-opacity-10 text-info border border-info">{{ tag|replace("-", " ")|replace("_", " ") }}</span>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                    <p class="text-muted small mb-0">Crate version {{ track.crate_version }} · {{ track.estimated_time }}</p>
+                                </div>
+
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <small class="text-muted">Progress</small>
+                                        <small class="text-muted">{{ item.done }}/{{ item.total }} challenges</small>
+                                    </div>
+                                    <div class="progress" style="height: 6px;">
+                                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ item.percent }}%" aria-valuenow="{{ item.percent }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
+                                </div>
+
+                                <div class="package-challenges">
+                                    <h6 class="fw-semibold mb-2">Learning Path:</h6>
+                                    <div class="list-group list-group-flush">
+                                        {% for step in item.steps %}
+                                        <div class="list-group-item px-0 py-2 border-0">
+                                            <div class="d-flex align-items-center">
+                                                <i class="bi {{ step.icon }} text-primary me-2"></i>
+                                                <span class="small">{{ step.title }}</span>
+                                                <span class="badge {% if step.difficulty == 'Beginner' %}bg-success{% elif step.difficulty == 'Intermediate' %}bg-warning{% elif step.difficulty == 'Advanced' %}bg-danger{% else %}bg-secondary{% endif %} ms-auto">{{ step.difficulty }}</span>
+                                            </div>
+                                        </div>
+                                        {% else %}
+                                        <div class="list-group-item px-0 py-2 border-0">
+                                            <div class="d-flex align-items-center">
+                                                <i class="bi bi-info-circle text-muted me-2"></i>
+                                                <span class="small text-muted">No challenges available yet</span>
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-transparent border-0">
+                                <div class="d-flex gap-2">
+                                    <a href="/crates/{{ track.name }}" class="btn btn-primary btn-sm flex-fill">
+                                        <i class="bi bi-play-circle me-1"></i>Start Learning
+                                    </a>
+                                    <a href="{{ track.repository }}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm" title="{{ track.display_name }} on GitHub" aria-label="{{ track.display_name }} on GitHub">
+                                        <i class="bi bi-github"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Crate Tips Modal -->
+<div class="modal fade" id="packageTipsModal" tabindex="-1" aria-labelledby="packageTipsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-gradient-primary text-white border-0">
+                <h5 class="modal-title d-flex align-items-center" id="packageTipsModalLabel">
+                    <i class="bi bi-lightbulb-fill text-warning me-2 fs-4"></i>
+                    Welcome to Crate Mastery!
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row">
+                    <div class="col-md-8">
+                        <h6 class="fw-bold mb-3">🚀 Master Real-World Rust Crates</h6>
+                        <p class="mb-3">Crate challenges are different from the classic algorithm challenges: they focus on practical skills with the crates Rust services use in production.</p>
+
+                        <div class="mb-4">
+                            <h6 class="fw-semibold text-primary mb-2">What makes crate challenges unique:</h6>
+                            <ul class="list-unstyled">
+                                <li class="mb-2">
+                                    <i class="bi bi-check2-circle text-success me-2"></i>
+                                    <strong>Hands-on Experience:</strong> Work with real crates like {{ track_names|join(", ") }}
+                                </li>
+                                <li class="mb-2">
+                                    <i class="bi bi-check2-circle text-success me-2"></i>
+                                    <strong>Progressive Learning:</strong> Challenges build on each other in a structured path
+                                </li>
+                                <li class="mb-2">
+                                    <i class="bi bi-check2-circle text-success me-2"></i>
+                                    <strong>Production Skills:</strong> Learn patterns and best practices used in industry
+                                </li>
+                                <li class="mb-2">
+                                    <i class="bi bi-check2-circle text-success me-2"></i>
+                                    <strong>Rich Learning Materials:</strong> Detailed explanations, examples, and documentation
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="alert alert-info mb-0">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <strong>Pro Tip:</strong> Start with the crates you're curious about, or follow the popularity ranking to learn the most widely used crates first!
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <i class="bi bi-box-seam text-primary mb-3" style="font-size: 4rem;"></i>
+                        <div class="bg-light rounded p-3">
+                            <small class="text-muted d-block mb-2">Currently Available:</small>
+                            <div class="d-flex justify-content-center gap-2 flex-wrap">
+                                {% for name in track_names %}
+                                <span class="badge {{ loop.cycle('bg-success', 'bg-primary', 'bg-warning text-dark', 'bg-info text-dark') }}">{{ name }}</span>
+                                {% endfor %}
+                            </div>
+                            <small class="text-muted d-block mt-2">More crates coming soon!</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <div class="form-check mb-0">
+                    <input class="form-check-input" type="checkbox" id="dontShowAgain">
+                    <label class="form-check-label text-muted" for="dontShowAgain">
+                        Don't show this again
+                    </label>
+                </div>
+                <button type="button" class="btn btn-primary ms-auto" data-bs-dismiss="modal">
+                    <i class="bi bi-rocket-takeoff me-2"></i>Let's Start Learning!
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
 {% endblock %}

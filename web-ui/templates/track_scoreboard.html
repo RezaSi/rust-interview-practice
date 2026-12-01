@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}{{ track.display_name }} Leaderboard - Rust Interview Practice{% endblock %}
+
+{% block head %}<link rel="stylesheet" href="/static/css/track-scoreboard.css">{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <div class="hero-section text-center py-4">
+            <div class="hero-content">
+                <h1 class="display-5 fw-bold mb-2">🏆 {{ track.display_name }} Leaderboard</h1>
+                <p class="lead mb-3">Top contributors ranked by completed challenges</p>
+                <div class="d-flex justify-content-center flex-wrap gap-2 mb-2">
+                    <a href="/crates/{{ track.name }}" class="btn btn-light px-4">
+                        <i class="bi bi-arrow-left me-2"></i>Back to Crate
+                    </a>
+                    <a href="/" class="btn btn-outline-light px-4">
+                        <i class="bi bi-code-slash me-2"></i>Browse Classic Challenges
+                    </a>
+                </div>
+                <div class="small opacity-75">Total challenges: {{ total }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading State -->
+<div id="loading-state" class="text-center py-5" style="display: none;">
+    <div class="spinner-border text-primary mb-3" role="status">
+        <span class="visually-hidden">Loading leaderboard...</span>
+    </div>
+    <p class="text-muted">Loading leaderboard data...</p>
+</div>
+
+<!-- Leaderboard Content -->
+<div id="leaderboard-content">
+    <div class="row mb-5" id="podium-section" style="display: none;">
+        <div class="col">
+            <h3 class="text-center mb-4">🥇 Top Champions</h3>
+            <div class="row justify-content-center" id="podium-container"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-trophy me-2"></i>Complete Rankings
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" id="leaderboard-table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-center" style="width: 80px;">Rank</th>
+                                    <th style="width: 220px;">Contributor</th>
+                                    <th class="text-center" style="width: 120px;">Completed</th>
+                                    <th>Challenge Progress</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaderboard-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

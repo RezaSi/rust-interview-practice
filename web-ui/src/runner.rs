@@ -119,7 +119,7 @@ impl LocalRunner {
             Ok(Ok(output)) => {
                 let mut text = String::from_utf8_lossy(&output.stderr).into_owned();
                 text.push_str(&String::from_utf8_lossy(&output.stdout));
-                report_from(&text)
+                report_from(&relative_paths(&text, &self.root))
             }
             Ok(Err(error)) => failure(format!("the test runner failed: {error}")),
             // Dropping the child on timeout kills it, thanks to kill_on_drop.
@@ -132,6 +132,13 @@ impl LocalRunner {
             },
         }
     }
+}
+
+/// cargo prints absolute paths; inside the repository they're shorter, and
+/// say less about the machine, relative to its root.
+pub fn relative_paths(output: &str, root: &std::path::Path) -> String {
+    let prefix = format!("{}/", root.display());
+    output.replace(&prefix, "")
 }
 
 fn failure(message: String) -> RunReport {

@@ -1,0 +1,413 @@
+{% extends "base.html" %}
+
+{% block title %}Interview Simulator - Rust Interview Practice{% endblock %}
+
+{% block head %}<link rel="stylesheet" href="/static/css/interview.css">{% endblock %}
+
+{% block content %}
+<div class="row mb-4" id="setup">
+  <div class="col">
+    <div class="card shadow-lg border-0">
+      <div class="card-header bg-primary text-white">
+        <h3 class="mb-0"><i class="bi bi-person-workspace me-2"></i>Interview Simulator</h3>
+      </div>
+      <div class="card-body bg-light">
+        <p class="text-muted mb-4">🚀 Select challenges, set a duration, and start your coding interview session. Get real-time feedback and track your progress!</p>
+
+        <div class="mb-3 d-flex align-items-center gap-2">
+          <span class="badge rounded-pill bg-primary">1</span>
+          <span class="fw-semibold">Select Challenges</span>
+          <span class="ms-auto small text-muted">Selected: <span id="selected-count">0</span></span>
+        </div>
+
+        <div id="step-1" class="card border-primary mb-4">
+          <div class="card-header bg-white">
+            <div class="row g-2 align-items-center">
+              <div class="col-md-6">
+                <input id="challenge-search" class="form-control form-control-sm" placeholder="🔍 Search challenges by title or number..." aria-label="Search challenges">
+              </div>
+              <div class="col-md-6 text-md-end">
+                <div class="btn-group btn-group-sm flex-wrap" role="group" aria-label="Filter by difficulty">
+                  <button type="button" class="btn btn-outline-secondary active" data-filter="all">All</button>
+                  <button type="button" class="btn btn-outline-success" data-filter="beginner">Beginner</button>
+                  <button type="button" class="btn btn-outline-warning" data-filter="intermediate">Intermediate</button>
+                  <button type="button" class="btn btn-outline-danger" data-filter="advanced">Advanced</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <div class="list-group list-group-flush" id="challenge-checkboxes" style="max-height: 320px; overflow: auto;"></div>
+          </div>
+          <div class="card-footer bg-white d-flex justify-content-end">
+            <button type="button" id="to-step-2" class="btn btn-primary" disabled>
+              Next <i class="bi bi-arrow-right-short ms-1"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="mb-3 d-flex align-items-center gap-2">
+          <span class="badge rounded-pill bg-primary">2</span>
+          <span class="fw-semibold">Duration &amp; Start</span>
+        </div>
+
+        <div id="step-2" class="card border-success">
+          <div class="card-body">
+            <div class="row g-3 align-items-end">
+              <div class="col-md-4">
+                <label class="form-label fw-semibold" for="interview-duration">⏱️ Duration (minutes)</label>
+                <input id="interview-duration" type="number" class="form-control form-control-lg" min="5" max="240" value="45">
+                <div class="form-text">Recommended: 30-60 minutes</div>
+              </div>
+              <div class="col-md-8 text-md-end">
+                <button type="button" id="back-to-step-1" class="btn btn-outline-secondary me-2"><i class="bi bi-arrow-left-short me-1"></i>Back</button>
+                <button type="button" id="start-interview" class="btn btn-success btn-lg">
+                  <i class="bi bi-play-circle me-1"></i>Start Interview
+                </button>
+              </div>
+            </div>
+            <div class="alert alert-warning small mt-3 mb-0 d-none" id="setup-error"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="interview-session" class="row" style="display: none;">
+  <div class="col-12">
+    <div class="card shadow-lg border-0">
+      <div class="card-header text-white interview-header">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="mb-0"><i class="bi bi-lightning-charge me-2"></i>Active Interview</h5>
+            <small class="opacity-75" id="session-meta"></small>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <span class="badge bg-dark fs-5 px-3 py-2 font-monospace" id="timer">--:--</span>
+            <div class="dropdown">
+              <button class="btn btn-warning dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-flag-fill me-1"></i>Finish Interview
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><button class="dropdown-item" id="finish-interview">
+                  <i class="bi bi-flag-fill me-2 text-warning"></i>Finish &amp; Submit
+                </button></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><button class="dropdown-item" id="save-progress">
+                  <i class="bi bi-save me-2 text-info"></i>Save Progress
+                </button></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="card h-100 border-primary border-2">
+              <div class="card-header bg-primary text-white p-0">
+                <ul class="nav nav-tabs nav-fill border-0" id="sidebar-tabs" role="tablist">
+                  <li class="nav-item" role="presentation">
+                    <button class="nav-link active border-0 fw-semibold sidebar-tab" id="problem-tab" data-bs-toggle="tab" data-bs-target="#problem-content" type="button" role="tab">
+                      <i class="bi bi-file-text me-1"></i>Problem
+                    </button>
+                  </li>
+                  <li class="nav-item" role="presentation">
+                    <button class="nav-link border-0 fw-semibold sidebar-tab" id="ai-tab" data-bs-toggle="tab" data-bs-target="#ai-content" type="button" role="tab">
+                      <i class="bi bi-robot me-1"></i>AI Assistant
+                    </button>
+                  </li>
+                </ul>
+              </div>
+              <div class="card-body p-0">
+                <div class="tab-content h-100" id="sidebar-tab-content">
+                  <div class="tab-pane fade show active h-100" id="problem-content" role="tabpanel">
+                    <div class="p-3 h-100 d-flex flex-column">
+                      <div class="mb-3 p-2 bg-light rounded">
+                        <div class="small text-muted mb-1">Current Challenge:</div>
+                        <div><span class="badge bg-secondary">#<span id="preview-challenge-id">-</span></span> <span id="preview-challenge-title" class="fw-semibold"></span></div>
+                      </div>
+                      <div class="flex-grow-1" style="overflow-y: auto; max-height: 550px;">
+                        <div id="preview-description" class="markdown-content" style="font-size: 0.9rem;"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="tab-pane fade h-100" id="ai-content" role="tabpanel">
+                    <div class="p-3 h-100 d-flex flex-column">
+                      <div class="text-center mb-3">
+                        <div class="d-inline-block p-3 bg-primary bg-opacity-10 rounded-circle mb-3">
+                          <i class="bi bi-robot fs-2 text-primary"></i>
+                        </div>
+                        <h6 class="text-primary mb-1">AI Assistant</h6>
+                        <p class="small text-muted mb-0">Your coding companion</p>
+                      </div>
+
+                      <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-primary btn-sm" id="ai-review-btn">
+                          <i class="bi bi-search me-1"></i> Get AI Code Review
+                        </button>
+                        <button type="button" class="btn btn-info btn-sm" id="ai-questions-btn">
+                          <i class="bi bi-chat-dots me-1"></i> Ask Interviewer Questions
+                        </button>
+                        <div class="btn-group w-100" role="group" aria-label="Hint level">
+                          <button type="button" class="btn btn-warning btn-sm" data-hint-level="1">💡 Hint Lv1</button>
+                          <button type="button" class="btn btn-outline-warning btn-sm" data-hint-level="2">Lv2</button>
+                          <button type="button" class="btn btn-outline-warning btn-sm" data-hint-level="3">Lv3</button>
+                          <button type="button" class="btn btn-outline-warning btn-sm" data-hint-level="4">Lv4</button>
+                        </div>
+                      </div>
+
+                      <div id="ai-response-area" class="mt-3" style="display: none;">
+                        <div class="card border-0 bg-light">
+                          <div class="card-header bg-primary text-white py-2">
+                            <h6 class="mb-0">
+                              <i class="bi bi-robot me-1"></i>
+                              <span id="ai-response-title">AI Feedback</span>
+                            </h6>
+                          </div>
+                          <div class="card-body p-3" id="ai-response-content"></div>
+                        </div>
+                      </div>
+
+                      <div class="mt-auto pt-3">
+                        {% if ai_enabled %}
+                        <div class="alert alert-success py-2 px-3 mb-0 small">
+                          <i class="bi bi-check-circle me-1"></i>
+                          <strong>AI Ready!</strong> Click buttons above to get AI assistance.
+                        </div>
+                        {% else %}
+                        <div class="alert alert-secondary py-2 px-3 mb-0 small">
+                          <i class="bi bi-info-circle me-1"></i>
+                          <strong>AI is off.</strong> Set <code>ANTHROPIC_API_KEY</code>, <code>GEMINI_API_KEY</code> or <code>OPENAI_API_KEY</code> and restart the server. See <a href="https://github.com/RezaSi/rust-interview-practice/blob/main/AI_CONFIG.md" target="_blank" rel="noopener">AI_CONFIG.md</a>.
+                        </div>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-8">
+            <div id="challenge-container" style="display: none;">
+              <div class="card border-0 bg-light mb-3">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                      <h5 id="challenge-title" class="mb-1 text-primary"></h5>
+                      <small class="text-muted">Challenge #<span id="challenge-id"></span> • <span id="challenge-difficulty" class="text-capitalize"></span></small>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                      <div class="btn-group btn-group-sm me-2" role="group" aria-label="Navigate questions">
+                        <button type="button" id="prev-question" class="btn btn-outline-primary" aria-label="Previous challenge"><i class="bi bi-chevron-left"></i></button>
+                        <div id="question-pager" class="btn-group btn-group-sm"></div>
+                        <button type="button" id="next-question" class="btn btn-outline-primary" aria-label="Next challenge"><i class="bi bi-chevron-right"></i></button>
+                      </div>
+                      <button type="button" id="run-tests" class="btn btn-success btn-sm">
+                        <span class="btn-label"><i class="bi bi-play"></i> Run Tests</span>
+                        <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="editor-container" id="editor"></div>
+              <div class="mt-3">
+                <div class="card border-0">
+                  <div class="card-header bg-info text-white py-2">
+                    <h6 class="mb-0"><i class="bi bi-terminal me-1"></i>Test Output</h6>
+                  </div>
+                  <div class="card-body">
+                    <div class="test-results p-2 bg-dark text-light rounded" id="test-output" style="min-height: 80px; font-family: 'Courier New', monospace; font-size: 0.85rem; white-space: pre-wrap; max-height: 400px; overflow: auto;"></div>
+                    <div class="small text-muted mt-2" id="exec-time" style="display: none;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div id="challenge-placeholder" class="text-center py-5" style="display: block;">
+              <div class="text-muted">
+                <i class="bi bi-hourglass-split fs-1 d-block mb-3"></i>
+                <h5 class="text-muted">Loading your first challenge...</h5>
+                <p class="small">Please wait while we prepare your interview session.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mt-4">
+  <div class="col-12">
+    <div class="card shadow-lg border-0">
+      <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Interview History</h5>
+        <button id="clear-history" class="btn btn-sm btn-outline-light"><i class="bi bi-trash"></i> Clear All</button>
+      </div>
+      <div class="card-body" id="history-list">
+        <div class="text-muted text-center py-3">
+          <i class="bi bi-journal-x fs-2 d-block mb-2"></i>
+          No interviews yet. Start your first interview to see your progress!
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Finish Interview Modal -->
+<div class="modal fade" id="finishInterviewModal" tabindex="-1" aria-labelledby="finishInterviewModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-warning text-dark">
+        <h5 class="modal-title" id="finishInterviewModalLabel">
+          <i class="bi bi-flag-fill me-2"></i>Finish Interview
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center">
+        <div class="mb-4">
+          <i class="bi bi-question-circle fs-1 text-warning"></i>
+        </div>
+        <h4 class="mb-3">Are you sure you want to finish?</h4>
+        <p class="text-muted mb-4">Your interview session will end and you'll receive your final score based on completed challenges.</p>
+        <div class="row g-3 mb-4">
+          <div class="col-6">
+            <div class="card bg-light">
+              <div class="card-body text-center">
+                <div class="fw-bold text-primary" id="modal-time-remaining">--:--</div>
+                <small class="text-muted">Time Remaining</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="card bg-light">
+              <div class="card-body text-center">
+                <div class="fw-bold text-success" id="modal-challenges-completed">0/0</div>
+                <small class="text-muted">Challenges Attempted</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="bi bi-arrow-left me-1"></i>Continue Interview
+        </button>
+        <button type="button" class="btn btn-warning" id="confirm-finish-interview">
+          <i class="bi bi-flag-fill me-1"></i>Yes, Finish Interview
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Clear History Modal -->
+<div class="modal fade" id="clearHistoryModal" tabindex="-1" aria-labelledby="clearHistoryModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title" id="clearHistoryModalLabel">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>Clear Interview History
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center">
+        <div class="mb-4">
+          <i class="bi bi-trash3 fs-1 text-danger"></i>
+        </div>
+        <h4 class="mb-3">Are you sure?</h4>
+        <p class="text-muted mb-4">This will permanently delete all your interview history and scores. This action cannot be undone.</p>
+        <div class="alert alert-warning">
+          <i class="bi bi-info-circle me-2"></i>
+          <strong>Warning:</strong> All your past interview records will be lost forever.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="bi bi-x-circle me-1"></i>Cancel
+        </button>
+        <button type="button" class="btn btn-danger" id="confirm-clear-history">
+          <i class="bi bi-trash3 me-1"></i>Yes, Clear All History
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Results Modal -->
+<div class="modal fade" id="resultsModal" tabindex="-1" aria-labelledby="resultsModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header text-white" id="results-header">
+        <h5 class="modal-title" id="resultsModalLabel">
+          <i class="bi bi-trophy-fill me-2"></i>Interview Completed!
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center">
+        <div class="mb-4">
+          <div class="display-1 fw-bold" id="results-score">0%</div>
+          <p class="text-muted">Your Final Score</p>
+        </div>
+        <div class="row g-3 mb-4">
+          <div class="col-6">
+            <div class="card bg-light">
+              <div class="card-body text-center">
+                <div class="fw-bold text-success" id="results-solved">0</div>
+                <small class="text-muted">Challenges Solved</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="card bg-light">
+              <div class="card-body text-center">
+                <div class="fw-bold text-primary" id="results-total">0</div>
+                <small class="text-muted">Total Challenges</small>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row g-3 mb-4">
+          <div class="col-6">
+            <div class="card bg-light">
+              <div class="card-body text-center">
+                <div class="fw-bold text-info" id="results-tests-passed">0</div>
+                <small class="text-muted">Tests Passed</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="card bg-light">
+              <div class="card-body text-center">
+                <div class="fw-bold text-secondary" id="results-tests-run">0</div>
+                <small class="text-muted">Tests Run</small>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="alert mb-0" id="results-message"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">
+          <i class="bi bi-arrow-left me-1"></i>Start New Interview
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block libraries %}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.14.0/ace.js"
+            integrity="sha512-WYlXqL7GPpZL2ImDErTX0RMKy5hR17vGW5yY04p9Z+YhYFJcUUFRT31N29euNB4sLNNf/s0XQXZfzg3uKSoOdA==" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.14.0/mode-rust.js"
+            integrity="sha512-Ts8x9qO5h10LQpZksdC6jGCgtZh+DWXtwGvVuLRnIm0u+GzWwFeV1Zn2yhEBoDp+pxtEGNJgLYa0MmCAvdGjfg==" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.14.0/theme-chrome.js"
+            integrity="sha512-kgSsxCo/fLnFaqRXIbw0uB0gVOLRVUligDEtX5JW+v84IWdB9gH7VtAxO8kemJ65nZFwQmAgeysKzhsi5jI3Kw==" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"
+            integrity="sha512-zAs8dHhwlTbfcVGRX1x0EZAH/L99NjAFzX6muwOcOJc7dbGFNaW4O7b9QOyCMRYBNjO+E0Kx6yLDsiPQhhWm7g==" crossorigin="anonymous"></script>
+{% endblock %}

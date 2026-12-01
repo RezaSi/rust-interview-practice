@@ -109,20 +109,53 @@ impl fmt::Display for AiError {
 
 impl std::error::Error for AiError {}
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+/// A code review, in the same shape as the Go version's, so the interview
+/// page can show it the same way.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Review {
-    pub summary: String,
+    /// 0 to 100.
+    pub overall_score: u32,
+    /// 0 to 100.
+    pub readability_score: u32,
+    /// What an interviewer would say about the solution, in Markdown.
+    pub interviewer_feedback: String,
     pub issues: Vec<Issue>,
-    pub suggestions: Vec<String>,
+    pub suggestions: Vec<Suggestion>,
+    pub follow_up_questions: Vec<String>,
+    pub complexity: Complexity,
+    pub test_coverage: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Issue {
-    /// `high`, `medium` or `low`.
+    /// `bug`, `performance`, `style` or `logic`.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// `low`, `medium`, `high` or `critical`.
     pub severity: String,
     /// The line the issue is on, or 0 when it isn't about one line.
-    pub line: u32,
-    pub message: String,
+    pub line_number: u32,
+    pub description: String,
+    pub solution: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Suggestion {
+    /// `optimization`, `best_practice` or `alternative`.
+    pub category: String,
+    /// `low`, `medium` or `high`.
+    pub priority: String,
+    pub description: String,
+    /// A short code example, or an empty string.
+    pub example: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Complexity {
+    pub time_complexity: String,
+    pub space_complexity: String,
+    pub can_optimize: bool,
+    pub optimized_approach: String,
 }
 
 #[derive(Deserialize)]
@@ -135,27 +168,64 @@ struct QuestionsAnswer {
     questions: Vec<String>,
 }
 
+/// The highest hint level.
+pub const HINT_LEVELS: u8 = 4;
+
 fn review_schema() -> Value {
+    let text = json!({"type": "string"});
     json!({
         "type": "object",
         "properties": {
-            "summary": {"type": "string"},
+            "overall_score": {"type": "integer"},
+            "readability_score": {"type": "integer"},
+            "interviewer_feedback": text,
             "issues": {
                 "type": "array",
                 "items": {
                     "type": "object",
                     "properties": {
-                        "severity": {"type": "string", "enum": ["high", "medium", "low"]},
-                        "line": {"type": "integer"},
-                        "message": {"type": "string"}
+                        "type": {"type": "string", "enum": ["bug", "performance", "style", "logic"]},
+                        "severity": {"type": "string", "enum": ["low", "medium", "high", "critical"]},
+                        "line_number": {"type": "integer"},
+                        "description": text,
+                        "solution": text
                     },
-                    "required": ["severity", "line", "message"],
+                    "required": ["type", "severity", "line_number", "description", "solution"],
                     "additionalProperties": false
                 }
             },
-            "suggestions": {"type": "array", "items": {"type": "string"}}
+            "suggestions": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "category": {"type": "string", "enum": ["optimization", "best_practice", "alternative"]},
+                        "priority": {"type": "string", "enum": ["low", "medium", "high"]},
+                        "description": text,
+                        "example": text
+                    },
+                    "required": ["category", "priority", "description", "example"],
+                    "additionalProperties": false
+                }
+            },
+            "follow_up_questions": {"type": "array", "items": text},
+            "complexity": {
+                "type": "object",
+                "properties": {
+                    "time_complexity": text,
+                    "space_complexity": text,
+                    "can_optimize": {"type": "boolean"},
+                    "optimized_approach": text
+                },
+                "required": ["time_complexity", "space_complexity", "can_optimize", "optimized_approach"],
+                "additionalProperties": false
+            },
+            "test_coverage": text
         },
-        "required": ["summary", "issues", "suggestions"],
+        "required": [
+            "overall_score", "readability_score", "interviewer_feedback", "issues",
+            "suggestions", "follow_up_questions", "complexity", "test_coverage"
+        ],
         "additionalProperties": false
     })
 }
@@ -202,42 +272,71 @@ fn context(challenge: &Challenge, code: &str) -> String {
     )
 }
 
-pub fn review_prompt(challenge: &Challenge, code: &str) -> String {
+/// `session` describes the interview so far, like "2 challenges, 15
+/// minutes in"; it can be empty.
+pub fn review_prompt(challenge: &Challenge, code: &str, session: &str) -> String {
+    let session = clip(session.trim(), 300);
+    let session = if session.is_empty() {
+        String::new()
+    } else {
+        format!("This is a mock interview: {session}.\n")
+    };
     format!(
-        "{}\nReview this code the way a senior Rust engineer reviews a colleague's pull request: correctness \
-         first, then ownership and borrowing, error handling, API design, idiomatic Rust and performance. \
-         Point at specific lines where you can, and explain why each issue matters. Don't rewrite the \
-         whole solution. Answer in JSON: a short `summary`, a list of `issues` (each with a `severity` of \
-         high, medium or low, the `line` it's on or 0, and a `message`), and a list of `suggestions`.",
+        "{}\n{session}You're a senior Rust engineer interviewing the learner. Review this code the way you'd \
+         review a colleague's pull request: correctness and edge cases first, then ownership and borrowing, \
+         error handling, idiomatic Rust, performance and readability. Point at specific lines where you can \
+         and explain why each issue matters. Don't rewrite the whole solution.\n\n\
+         Answer in JSON: `overall_score` and `readability_score` from 0 to 100; `interviewer_feedback`, \
+         what you'd tell the candidate, in Markdown; `issues`, each with a `type` (bug, performance, style \
+         or logic), a `severity` (low, medium, high or critical), the `line_number` or 0, a `description` \
+         and a `solution`; `suggestions`, each with a `category` (optimization, best_practice or \
+         alternative), a `priority`, a `description` and a short `example` or an empty string; 2 or 3 \
+         `follow_up_questions`; `complexity` with `time_complexity`, `space_complexity`, `can_optimize` \
+         and `optimized_approach`; and `test_coverage`, a sentence on which cases the code handles.",
         context(challenge, code)
     )
 }
 
+/// `level` runs from 1, a nudge, to [`HINT_LEVELS`], an explanation with a
+/// little code.
 pub fn hint_prompt(challenge: &Challenge, code: &str, level: u8) -> String {
     let depth = match level {
         1 => {
-            "a gentle nudge: point at the idea or the part of the problem to look at again, without saying how to solve it"
+            "a subtle nudge: point at the idea or the part of the problem to look at again, without saying how to solve it"
         }
         2 => {
-            "a more specific hint: name the technique, data structure or standard library API that would help, and why"
+            "a more direct hint about the approach: name the technique, data structure or standard library API that would help, and why"
+        }
+        3 => {
+            "a specific suggestion about the implementation of the hardest remaining part, in words, with at most a line of code"
         }
         _ => {
-            "a detailed hint for the hardest remaining part: describe the approach step by step, with at most a few lines of code"
+            "a detailed explanation of the hardest remaining part, step by step, with a partial code example of a few lines"
         }
     };
     format!(
-        "{}\nThe learner asked for a hint. Give {depth}. Never write the full solution. If the code is \
-         already correct, say so. Answer in JSON with one field, `hint`.",
+        "{}\nThe learner asked for a hint, level {level} of {HINT_LEVELS}. Give {depth}. Be encouraging. \
+         Never write the full solution. If the code is already correct, say so. Answer in JSON with one \
+         field, `hint`, in Markdown.",
         context(challenge, code)
     )
 }
 
-pub fn questions_prompt(challenge: &Challenge, code: &str) -> String {
+/// `progress` is where the learner is, like "challenge 2 of 3"; it can be
+/// empty.
+pub fn questions_prompt(challenge: &Challenge, code: &str, progress: &str) -> String {
+    let progress = clip(progress.trim(), 200);
+    let progress = if progress.is_empty() {
+        String::new()
+    } else {
+        format!("The learner is on {progress} of a mock interview.\n")
+    };
     format!(
-        "{}\nYou're interviewing the learner about this solution. Ask 3 to 5 follow-up questions an \
-         interviewer would ask: about complexity, edge cases, why they chose their approach, how it \
-         behaves under concurrency or with large inputs, and what they would change. Make the questions \
-         specific to this code. Answer in JSON with one field, `questions`, a list of strings.",
+        "{}\n{progress}You're interviewing the learner about this solution. Ask 3 to 5 follow-up questions \
+         an interviewer would ask: about complexity, edge cases, why they chose their approach, ownership \
+         and lifetimes, how it behaves under concurrency or with large inputs, and what they would change. \
+         Make the questions specific to this code. Answer in JSON with one field, `questions`, a list of \
+         strings in Markdown.",
         context(challenge, code)
     )
 }
@@ -351,11 +450,20 @@ impl AiClient {
         AiClient { config, http }
     }
 
-    pub async fn review(&self, challenge: &Challenge, code: &str) -> Result<Review, AiError> {
+    pub async fn review(
+        &self,
+        challenge: &Challenge,
+        code: &str,
+        session: &str,
+    ) -> Result<Review, AiError> {
         let answer = self
-            .ask(&review_prompt(challenge, code), &review_schema())
+            .ask(&review_prompt(challenge, code, session), &review_schema())
             .await?;
-        serde_json::from_value(answer).map_err(|error| AiError::Unexpected(error.to_string()))
+        let mut review: Review = serde_json::from_value(answer)
+            .map_err(|error| AiError::Unexpected(error.to_string()))?;
+        review.overall_score = review.overall_score.min(100);
+        review.readability_score = review.readability_score.min(100);
+        Ok(review)
     }
 
     pub async fn hint(
@@ -376,9 +484,13 @@ impl AiClient {
         &self,
         challenge: &Challenge,
         code: &str,
+        progress: &str,
     ) -> Result<Vec<String>, AiError> {
         let answer = self
-            .ask(&questions_prompt(challenge, code), &questions_schema())
+            .ask(
+                &questions_prompt(challenge, code, progress),
+                &questions_schema(),
+            )
             .await?;
         serde_json::from_value::<QuestionsAnswer>(answer)
             .map(|answer| answer.questions)

@@ -1,75 +1,302 @@
 {% extends "base.html" %}
-{% block title %}{{ challenge.title }} - Rust Interview Practice{% endblock %}
+
+{% block title %}{% if track %}{{ track.display_name }}: {{ challenge.title }}{% else %}Challenge {{ challenge.number }}: {{ challenge.title }}{% endif %} - Rust Interview Practice{% endblock %}
+
+{% block head %}<link rel="stylesheet" href="/static/css/challenge.css">{% endblock %}
+
 {% block content %}
-<div id="challenge" data-challenge="{{ challenge.id }}" data-ai="{{ "on" if ai_enabled else "off" }}">
-  <p class="crumbs">
-    <a href="/">Challenges</a>
-    {% if track %} / <a href="/tracks/{{ track.name }}">{{ track.display_name }}</a>{% endif %}
-  </p>
-  <h1>{{ challenge.title }} <span class="badge {{ challenge.difficulty|lower }}">{{ challenge.difficulty }}</span></h1>
-  {% if challenge.estimated_time %}<p class="muted">About {{ challenge.estimated_time }}</p>{% endif %}
-
-  <div class="columns">
-    <section class="docs">
-      <div class="tabs" role="tablist">
-        <button type="button" data-tab="readme" class="active">Challenge</button>
-        <button type="button" data-tab="hints">Hints</button>
-        <button type="button" data-tab="learning">Learning</button>
-        <button type="button" data-tab="scores">Scoreboard</button>
-      </div>
-      <article id="tab-readme" class="tab active markdown">{{ challenge.readme_html|safe }}</article>
-      <article id="tab-hints" class="tab markdown">{{ challenge.hints_html|safe }}</article>
-      <article id="tab-learning" class="tab markdown">{{ challenge.learning_html|safe }}</article>
-      <article id="tab-scores" class="tab">
-        {% if challenge.scoreboard %}
-        <table class="list">
-          <thead><tr><th>User</th><th>Passed</th><th>Total</th></tr></thead>
-          <tbody>
-          {% for row in challenge.scoreboard %}
-            <tr><td>{{ row.username }}</td><td>{{ row.passed }}</td><td>{{ row.total }}</td></tr>
-          {% endfor %}
-          </tbody>
-        </table>
-        {% else %}
-        <p class="muted">Nobody has solved this one yet.</p>
-        {% endif %}
-      </article>
-    </section>
-
-    <section class="workbench">
-      <div class="toolbar">
-        <label>GitHub username <input id="username" autocomplete="username" spellcheck="false" placeholder="your-username"></label>
-        <span class="buttons">
-          <button type="button" id="run" class="primary" title="Ctrl+Enter or Cmd+Enter">Run tests</button>
-          <button type="button" id="save">Save</button>
-          <button type="button" id="reset">Reset</button>
-        </span>
-      </div>
-      <textarea id="code" spellcheck="false" aria-label="Your solution">{{ challenge.starter_code }}</textarea>
-      <textarea id="starter" hidden>{{ challenge.starter_code }}</textarea>
-      <div id="status" role="status"></div>
-      <div id="results"></div>
-
-      {% if ai_enabled %}
-      <div class="ai">
-        <h2>Ask AI</h2>
-        <p class="muted">Sends the challenge and your code to the AI provider you configured.</p>
-        <span class="buttons">
-          <button type="button" id="ai-review">Review my code</button>
-          <select id="ai-level" aria-label="How much help">
-            <option value="1">A nudge</option>
-            <option value="2">A specific hint</option>
-            <option value="3">A detailed hint</option>
-          </select>
-          <button type="button" id="ai-hint">Give me a hint</button>
-          <button type="button" id="ai-questions">Interview me</button>
-        </span>
-        <div id="ai-output"></div>
-      </div>
-      {% else %}
-      <p class="muted">AI reviews and hints are off. AI_CONFIG.md in the repository explains how to turn them on.</p>
-      {% endif %}
-    </section>
-  </div>
+<div class="row mb-4">
+    <div class="col">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">Challenges</a></li>
+                {% if track %}
+                <li class="breadcrumb-item"><a href="/crates/{{ track.name }}">{{ track.display_name }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ challenge.title }}</li>
+                {% else %}
+                <li class="breadcrumb-item active" aria-current="page">Challenge {{ challenge.number }}</li>
+                {% endif %}
+            </ol>
+        </nav>
+    </div>
 </div>
+
+<div class="row mb-4">
+    <div class="col-md-5">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">{% if track %}{{ track.display_name }}: {{ challenge.title }}{% else %}Challenge {{ challenge.number }}: {{ challenge.title }}{% endif %}</h5>
+                <span class="badge bg-primary badge-{{ challenge.difficulty|lower }}">{{ challenge.difficulty }}</span>
+            </div>
+            <div class="card-body">
+                {% if has_attempted %}
+                <div class="alert alert-success mb-3">
+                    <i class="bi bi-check-circle-fill"></i> You've previously attempted this challenge.
+                    <br>Your saved solution is loaded in the editor, unless you have newer changes in this browser.
+                </div>
+                {% endif %}
+
+                <div class="markdown-content" id="challenge-description">{{ challenge.readme_html|safe }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header">
+                <ul class="nav nav-tabs card-header-tabs" id="editorTabs" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active" id="solution-tab" data-bs-toggle="tab" href="#solution" role="tab">Solution</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="tests-tab" data-bs-toggle="tab" href="#tests" role="tab">Tests</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="results-tab" data-bs-toggle="tab" href="#results" role="tab">Results</a>
+                    </li>
+                    {% if not track %}
+                    <li class="nav-item">
+                        <a class="nav-link" id="scoreboard-tab" data-bs-toggle="tab" href="#scoreboard" role="tab">
+                            <i class="bi bi-trophy me-1"></i>Scoreboard
+                        </a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item">
+                        <a class="nav-link" id="hints-tab" data-bs-toggle="tab" href="#hints" role="tab">
+                            <i class="bi bi-lightbulb me-1"></i>Hints
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="learning-tab" data-bs-toggle="tab" href="#learning" role="tab">Learnings</a>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-body">
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="solution" role="tabpanel">
+                        <div class="editor-wrapper position-relative">
+                            <!-- Editor Toolbar -->
+                            <div class="editor-toolbar position-absolute top-0 end-0 p-2 d-flex align-items-center gap-2" style="z-index: 10; background: rgba(255,255,255,0.95); border-radius: 0 0 0 8px; border-left: 1px solid #dee2e6; border-bottom: 1px solid #dee2e6;">
+                                <span id="save-indicator" class="badge bg-success d-none">
+                                    <i class="bi bi-check2"></i> Saved
+                                </span>
+                                <span id="saving-indicator" class="badge bg-warning d-none">
+                                    <i class="bi bi-arrow-repeat"></i> Saving...
+                                </span>
+
+                                <button class="btn btn-outline-primary btn-sm" id="fullscreen-btn"
+                                        data-bs-toggle="tooltip" data-bs-placement="top"
+                                        title="Enter fullscreen mode (ESC to exit)" aria-label="Fullscreen">
+                                    <i class="bi bi-arrows-fullscreen"></i>
+                                </button>
+
+                                <button class="btn btn-outline-primary btn-sm" id="reset-editor-btn"
+                                        data-bs-toggle="tooltip" data-bs-placement="top"
+                                        title="Reset code to original template" aria-label="Reset code">
+                                    <span id="reset-icon">
+                                        <i class="bi bi-arrow-counterclockwise"></i>
+                                    </span>
+                                    <span id="reset-spinner" class="d-none">
+                                        <i class="bi bi-arrow-repeat spin"></i>
+                                    </span>
+                                </button>
+                            </div>
+
+                            <!-- Editor Status Bar -->
+                            <div class="editor-status-bar position-absolute bottom-0 end-0 px-2 py-1" style="z-index: 10; background: rgba(248,249,250,0.95); border-radius: 4px 0 0 0; border-left: 1px solid #dee2e6; border-top: 1px solid #dee2e6;">
+                                <small class="text-muted" id="editor-position">
+                                    <i class="bi bi-cursor-text me-1"></i>
+                                    Ln <span id="line-number">1</span>, Col <span id="col-number">1</span>
+                                </small>
+                            </div>
+
+                            <div id="editor" class="editor-container"></div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="tests" role="tabpanel">
+                        <div id="test-editor" class="editor-container"></div>
+                    </div>
+                    <div class="tab-pane fade" id="results" role="tabpanel">
+                        <div id="test-results" class="p-3">
+                            <div class="alert alert-info">Run your code to see test results.</div>
+                        </div>
+                    </div>
+                    {% if not track %}
+                    <div class="tab-pane fade" id="scoreboard" role="tabpanel">
+                        <div id="scoreboard-content" class="p-3">
+                            <div class="text-center mb-4">
+                                <div class="mb-3">
+                                    <i class="bi bi-trophy" style="font-size: 2.5rem; color: #ffd700;"></i>
+                                </div>
+                                <h5 class="mb-2">Challenge {{ challenge.number }} Scoreboard</h5>
+                                <p class="text-muted mb-3">Developers who solved this challenge</p>
+                            </div>
+
+                            <div id="mini-scoreboard-container">
+                                <div class="text-center py-4" id="loading-mini-scoreboard">
+                                    <div class="spinner-border text-primary mb-2" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                    <p class="text-muted small">Loading participants...</p>
+                                </div>
+                            </div>
+
+                            <div class="text-center mt-4">
+                                <a href="/scoreboard/{{ challenge.number }}" class="btn btn-primary">
+                                    <i class="bi bi-eye me-2"></i>View Full Scoreboard
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="tab-pane fade" id="hints" role="tabpanel">
+                        <div id="hints-content" class="p-3">
+                            <div class="text-center mb-4">
+                                <i class="bi bi-lightbulb" style="font-size: 2.5rem; color: #ffc107;"></i>
+                                <h5 class="mb-2">Progressive Hints</h5>
+                                <p class="text-muted mb-3">Click "Show Next Hint" to reveal hints one by one</p>
+                            </div>
+
+                            <div id="hints-container">
+                                {% for hint in challenge.hints %}
+                                <div class="alert alert-info hint-item mb-3 d-none" data-hint="{{ loop.index }}">
+                                    <div class="d-flex align-items-start">
+                                        <div class="flex-shrink-0">
+                                            <span class="badge bg-warning text-dark me-2">Hint {{ loop.index }}</span>
+                                        </div>
+                                        <div class="flex-grow-1 markdown-content">
+                                            <h6 class="fw-semibold">{{ hint.title_html|safe }}</h6>
+                                            {{ hint.html|safe }}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="text-center mt-4">
+                                <button class="btn btn-outline-warning" id="show-hint-btn"{% if not challenge.hints %} disabled{% endif %}>
+                                    <i class="bi bi-lightbulb me-2"></i>Show Next Hint
+                                </button>
+                                <button class="btn btn-outline-secondary ms-2 d-none" id="reset-hints-btn">
+                                    <i class="bi bi-arrow-counterclockwise me-2"></i>Reset Hints
+                                </button>
+                            </div>
+
+                            <div class="mt-3 text-center">
+                                <small class="text-muted">
+                                    <span id="hints-progress">0</span> of <span id="total-hints">{{ challenge.hints|length }}</span> hints revealed
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="learning" role="tabpanel">
+                        <div id="learning-materials" class="p-3 markdown-content">{{ challenge.learning_html|safe }}</div>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between mt-3">
+                    <button class="btn btn-primary" id="run-button">
+                        <span class="spinner-border spinner-border-sm d-none" id="run-spinner" role="status" aria-hidden="true"></span>
+                        <span id="run-text">Run Tests</span>
+                    </button>
+                    <button class="btn btn-success" id="submit-button">
+                        <span class="spinner-border spinner-border-sm d-none" id="submit-spinner" role="status" aria-hidden="true"></span>
+                        <span id="submit-text">Submit Solution</span>
+                    </button>
+                </div>
+
+                <!-- Status message toast -->
+                <div class="position-fixed bottom-0 end-0 p-3 toast-container">
+                    <div id="statusToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+                        <div class="toast-header">
+                            <strong class="me-auto" id="toast-title">Notification</strong>
+                            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                        </div>
+                        <div class="toast-body" id="toast-message">
+                            Message content
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if track %}
+<div class="row mb-4">
+    <div class="col">
+        <div class="text-center py-3">
+            <div class="text-muted">
+                <i class="bi bi-building me-2"></i>
+                <span class="small">
+                    <a href="https://github.com/sponsors/RezaSi" target="_blank" rel="noopener" class="text-decoration-none text-muted">
+                        Sponsored by our premium partners
+                    </a>
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Reset Confirmation Modal -->
+<div class="modal fade reset-modal" id="resetModal" tabindex="-1" aria-labelledby="resetModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="resetModalLabel">
+                    <i class="bi bi-exclamation-triangle me-2"></i>Reset Code to Original Template
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <p class="mb-2"><strong>Are you sure you want to reset your code?</strong></p>
+                    <p class="text-muted small mb-3">This action will permanently delete all your changes and restore the original template.</p>
+                </div>
+
+                <div class="mb-3">
+                    <h6 class="text-danger mb-2">
+                        <i class="bi bi-trash me-1"></i>What will be lost:
+                    </h6>
+                    <ul class="list-unstyled small text-muted mb-0">
+                        <li><i class="bi bi-x-circle text-danger me-1"></i>All your current code changes</li>
+                        <li><i class="bi bi-x-circle text-danger me-1"></i>Auto-saved progress in browser</li>
+                        <li><i class="bi bi-x-circle text-danger me-1"></i>Any work since your last submission</li>
+                    </ul>
+                </div>
+
+                <div class="mb-3">
+                    <h6 class="text-success mb-2">
+                        <i class="bi bi-arrow-clockwise me-1"></i>What will be restored:
+                    </h6>
+                    <div class="code-preview p-2">
+                        <div class="small text-muted mb-1" id="template-preview-label">Original template preview:</div>
+                        <pre id="template-preview" class="mb-0"></pre>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg me-1"></i>Cancel
+                </button>
+                <button type="button" class="btn btn-danger btn-reset-confirm" id="confirmResetBtn">
+                    <span id="confirm-reset-text">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>Reset Code
+                    </span>
+                    <span id="confirm-reset-spinner" class="d-none">
+                        <i class="bi bi-arrow-repeat spin me-1"></i>Resetting...
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block libraries %}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.14.0/ace.js"
+            integrity="sha512-WYlXqL7GPpZL2ImDErTX0RMKy5hR17vGW5yY04p9Z+YhYFJcUUFRT31N29euNB4sLNNf/s0XQXZfzg3uKSoOdA==" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.14.0/mode-rust.js"
+            integrity="sha512-Ts8x9qO5h10LQpZksdC6jGCgtZh+DWXtwGvVuLRnIm0u+GzWwFeV1Zn2yhEBoDp+pxtEGNJgLYa0MmCAvdGjfg==" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.14.0/theme-chrome.js"
+            integrity="sha512-kgSsxCo/fLnFaqRXIbw0uB0gVOLRVUligDEtX5JW+v84IWdB9gH7VtAxO8kemJ65nZFwQmAgeysKzhsi5jI3Kw==" crossorigin="anonymous"></script>
 {% endblock %}

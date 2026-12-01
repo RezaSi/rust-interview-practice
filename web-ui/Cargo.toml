@@ -7,7 +7,7 @@ description = "A local web app for browsing, solving and testing the challenges"
 
 [dependencies]
 axum = "0.8"
-minijinja = { version = "3.1", features = ["serde"] }
+minijinja = { version = "3.1", features = ["serde", "json"] }
 pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
 reqwest = { version = "0.13", features = ["json"] }
 serde = { version = "1.0", features = ["derive"] }

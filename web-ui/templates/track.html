@@ -1,21 +1,288 @@
 {% extends "base.html" %}
+
 {% block title %}{{ track.display_name }} - Rust Interview Practice{% endblock %}
+
+{% block head %}<link rel="stylesheet" href="/static/css/track.css">{% endblock %}
+
 {% block content %}
-<p class="crumbs"><a href="/">Challenges</a></p>
-<h1>{{ track.display_name }}</h1>
-<p>{{ track.description }}</p>
-<table class="list">
-  <thead><tr><th>#</th><th>Challenge</th><th>Difficulty</th><th>Time</th></tr></thead>
-  <tbody>
-  {% for challenge in challenges %}
-    <tr>
-      <td>{{ challenge.number }}</td>
-      <td><a href="/challenge/{{ challenge.id }}">{{ challenge.title }}</a>{% if challenge.short_description %}<br><span class="muted">{{ challenge.short_description }}</span>{% endif %}</td>
-      <td><span class="badge {{ challenge.difficulty|lower }}">{{ challenge.difficulty }}</span></td>
-      <td>{{ challenge.estimated_time or "" }}</td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
-<article class="markdown">{{ readme|safe }}</article>
+<!-- Crate Header -->
+<div class="row mb-4">
+    <div class="col">
+        <div class="card shadow-sm border-0 bg-gradient-primary text-white">
+            <div class="card-body py-4">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="bi {{ icon }} me-3 fs-1"></i>
+                            <div>
+                                <h1 class="mb-1 fw-bold">{{ track.display_name }}</h1>
+                                <p class="mb-0 opacity-75 fs-5">{{ track.description }}</p>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            {% for tag in track.tags %}
+                            <span class="badge bg-light text-primary border border-light">{{ tag }}</span>
+                            {% endfor %}
+                        </div>
+                        <div class="d-flex flex-wrap gap-4">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-star-fill text-warning me-2"></i>
+                                <span class="fw-semibold">{{ stars }} stars</span>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-tag me-2"></i>
+                                <span>{{ track.name }} {{ track.crate_version }}</span>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-clock me-2"></i>
+                                <span>{{ track.estimated_time }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-md-end align-items-center mb-2">
+                                <span class="me-2">Progress</span>
+                                <span class="badge bg-light text-primary">{{ done }}/{{ total }}</span>
+                            </div>
+                            <div class="progress mb-3" style="height: 8px;">
+                                <div class="progress-bar bg-warning" role="progressbar" style="width: {{ percent }}%" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-md-end gap-2">
+                            <a href="{{ track.repository }}" class="btn btn-light" target="_blank" rel="noopener">
+                                <i class="bi bi-github me-1"></i>GitHub
+                            </a>
+                            <a href="{{ track.documentation }}" class="btn btn-outline-light" target="_blank" rel="noopener">
+                                <i class="bi bi-book me-1"></i>Docs
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Prerequisites & Real-World Usage -->
+<div class="row mb-4">
+    <div class="col-md-6 mb-3 mb-md-0">
+        <div class="prerequisites-container h-100">
+            <div class="section-header prerequisites">
+                <div class="icon">
+                    <i class="bi bi-list-check"></i>
+                </div>
+                <h5>Prerequisites</h5>
+            </div>
+
+            {% if track.prerequisites %}
+            <div class="row row-cols-1 g-2">
+                {% for item in track.prerequisites %}
+                <div class="col">
+                    <div class="d-flex align-items-center prerequisite-item">
+                        <div class="icon">
+                            <i class="bi bi-check-circle-fill"></i>
+                        </div>
+                        <span class="text">{{ item|replace("-", " ")|replace("_", " ") }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="icon">
+                    <i class="bi bi-info-circle"></i>
+                </div>
+                <h6>No specific prerequisites required</h6>
+                <p>Just basic Rust knowledge to get started</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="usage-container h-100">
+            <div class="section-header usage">
+                <div class="icon">
+                    <i class="bi bi-briefcase"></i>
+                </div>
+                <h5>Real-World Usage</h5>
+            </div>
+
+            {% if track.real_world_usage %}
+            <div class="row row-cols-1 g-2">
+                {% for item in track.real_world_usage %}
+                <div class="col">
+                    <div class="d-flex align-items-center usage-item">
+                        <div class="icon {{ loop.cycle('rest-api', 'microservices', 'web-apps', 'devops', 'cli', 'real-time') }}">
+                            <i class="bi {{ loop.cycle('bi-cloud-arrow-up-fill', 'bi-diagram-3-fill', 'bi-browser-chrome', 'bi-tools', 'bi-terminal-fill', 'bi-lightning-charge-fill') }}"></i>
+                        </div>
+                        <span class="text">{{ item }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="icon">
+                    <i class="bi bi-briefcase"></i>
+                </div>
+                <h6>No usage examples available</h6>
+                <p>Check back later for real-world examples</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Learning Path -->
+<div class="row mb-4">
+    <div class="col">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold text-dark mb-2">🚀 Learning Path</h2>
+            <p class="text-muted fs-5">Complete challenges in order to master {{ track.display_name }}</p>
+        </div>
+
+        {% if challenges %}
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+            {% for item in challenges %}
+            {% set challenge = item.challenge %}
+            <div class="col">
+                <div class="card h-100 shadow-sm hover-shadow challenge-card {% if item.completed %}attempted-challenge{% endif %}">
+                    <div class="card-header py-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge {% if challenge.difficulty == 'Beginner' %}bg-success{% elif challenge.difficulty == 'Intermediate' %}bg-warning{% else %}bg-danger{% endif %} rounded-pill">{{ challenge.difficulty }}</span>
+                            <span class="badge bg-secondary rounded-pill">Step {{ item.step }}</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ challenge.title }}</h5>
+                        {% if challenge.short_description %}
+                        <p class="text-muted small">{{ challenge.short_description }}</p>
+                        {% endif %}
+
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <span class="badge bg-light text-dark border">
+                                <i class="bi bi-book me-1"></i>Learning Materials
+                            </span>
+                            <span class="badge bg-light text-dark border">
+                                <i class="bi bi-code-slash me-1"></i>Test Cases
+                            </span>
+                            {% if challenge.estimated_time %}
+                            <span class="badge bg-info bg-opacity-10 text-info border border-info">
+                                <i class="bi bi-clock me-1"></i>{{ challenge.estimated_time }}
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            {% if item.completed %}
+                            <div class="d-flex align-items-center text-success">
+                                <i class="bi bi-check-circle-fill me-2"></i>
+                                <span class="small fw-semibold">Completed</span>
+                            </div>
+                            {% else %}
+                            <div class="d-flex align-items-center text-muted">
+                                <i class="bi bi-circle me-2"></i>
+                                <span class="small">Not Started</span>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="text-muted small">
+                            <i class="bi bi-people me-1"></i>{{ item.submissions }} submission{{ "" if item.submissions == 1 else "s" }}
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <div class="d-flex justify-content-center">
+                            <a href="/crates/{{ track.name }}/{{ challenge.slug }}" class="btn btn-primary">
+                                {% if item.completed %}
+                                <i class="bi bi-arrow-repeat me-1"></i>Retry
+                                {% else %}
+                                <i class="bi bi-play-circle me-1"></i>Start Challenge
+                                {% endif %}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="bi bi-exclamation-circle text-muted" style="font-size: 4rem;"></i>
+            </div>
+            <h4 class="text-muted mb-3">No Challenges Available</h4>
+            <p class="text-muted fs-5">Challenges for this crate are being prepared. Check back soon!</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Leaderboard Preview -->
+<div class="row">
+    <div class="col">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white border-0">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">🏆 Top Contributors</h4>
+                    <a href="/crates/{{ track.name }}/scoreboard" class="btn btn-outline-primary btn-sm">
+                        View Full Leaderboard
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if leaders %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Rank</th>
+                                <th>Contributor</th>
+                                <th>Completed</th>
+                                <th>Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for leader in leaders %}
+                            <tr>
+                                <td>
+                                    {% if loop.index == 1 %}
+                                    <span class="badge bg-warning text-dark">🥇 1st</span>
+                                    {% elif loop.index == 2 %}
+                                    <span class="badge bg-secondary">🥈 2nd</span>
+                                    {% elif loop.index == 3 %}
+                                    <span class="badge bg-warning">🥉 3rd</span>
+                                    {% else %}
+                                    <span class="badge bg-light text-dark">{{ loop.index }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="https://github.com/{{ leader.username }}.png?size=32"
+                                             alt="" class="rounded-circle me-2" width="32" height="32">
+                                        <strong>{{ leader.username }}</strong>
+                                    </div>
+                                </td>
+                                <td>{{ leader.completed }}/{{ leader.total }}</td>
+                                <td>
+                                    <span class="badge bg-primary">{{ leader.percent }}%</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-trophy text-muted fs-1 mb-3"></i>
+                    <h5 class="text-muted">No submissions yet</h5>
+                    <p class="text-muted">Be the first to complete a challenge!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}
