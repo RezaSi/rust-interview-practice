@@ -8,6 +8,7 @@ title = "Validation and Errors"
 difficulty = "Intermediate"
 order = 3
 estimated_time = "75-90 min"
+icon = "bi-shield-check"
 short_description = "Validate a product catalog's input field by field, and answer every failure with the right status and a useful error"
 tags = ["axum", "validation", "error-handling", "into-response", "extractors"]
 learning_objectives = [

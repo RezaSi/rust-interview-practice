@@ -8,6 +8,7 @@ title = "Basic CLI"
 difficulty = "Beginner"
 order = 1
 estimated_time = "30-45 min"
+icon = "bi-terminal"
 short_description = "Build a small task manager CLI with clap's derive API: subcommands, help, version and errors"
 tags = ["clap", "cli", "derive", "subcommands", "help"]
 learning_objectives = [

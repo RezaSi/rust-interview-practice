@@ -8,6 +8,7 @@ title = "Basic Routing"
 difficulty = "Beginner"
 order = 1
 estimated_time = "45-60 min"
+icon = "bi-signpost-split"
 short_description = "Build a user management REST API: routes, path and query parameters, JSON bodies and shared state"
 tags = ["axum", "routing", "rest-api", "json", "state"]
 learning_objectives = [

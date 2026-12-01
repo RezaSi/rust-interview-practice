@@ -8,6 +8,7 @@ title = "Graceful Shutdown"
 difficulty = "Advanced"
 order = 4
 estimated_time = "90-120 min"
+icon = "bi-power"
 short_description = "Run a server loop with a limit on concurrent connections, and shut it down without losing work"
 tags = ["tokio", "async", "shutdown", "cancellation", "joinset", "select"]
 learning_objectives = [

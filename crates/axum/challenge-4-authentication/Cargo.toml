@@ -9,6 +9,7 @@ title = "Authentication"
 difficulty = "Advanced"
 order = 4
 estimated_time = "90-120 min"
+icon = "bi-key"
 short_description = "Register and log in users with bcrypt and JWTs, protect routes, and check roles"
 tags = ["axum", "authentication", "jwt", "bcrypt", "authorization", "security"]
 learning_objectives = [

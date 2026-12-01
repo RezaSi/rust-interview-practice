@@ -8,6 +8,7 @@ title = "Enum Representations"
 difficulty = "Intermediate"
 order = 2
 estimated_time = "45-60 min"
+icon = "bi-diagram-2"
 short_description = "Read and write enums in the four JSON shapes serde supports: external, internal, adjacent and untagged"
 tags = ["serde", "serde_json", "enums", "tagging", "untagged"]
 learning_objectives = [

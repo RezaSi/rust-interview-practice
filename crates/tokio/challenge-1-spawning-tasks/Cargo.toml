@@ -8,6 +8,7 @@ title = "Spawning Tasks"
 difficulty = "Beginner"
 order = 1
 estimated_time = "45-60 min"
+icon = "bi-play-circle"
 short_description = "Run work at the same time with tokio::spawn, race tasks, and contain blocking code and panics"
 tags = ["tokio", "async", "spawn", "joinset", "spawn-blocking"]
 learning_objectives = [

@@ -8,6 +8,7 @@ title = "Real-World Payloads"
 difficulty = "Advanced"
 order = 4
 estimated_time = "60-90 min"
+icon = "bi-box-seam"
 short_description = "Read messy production data: extra keys, renamed fields, borrowed strings, bad lines and payloads that must stay byte-for-byte"
 tags = ["serde", "serde_json", "flatten", "zero-copy", "ndjson", "raw-value"]
 learning_objectives = [

@@ -8,6 +8,7 @@ title = "Timeouts and Select"
 difficulty = "Intermediate"
 order = 3
 estimated_time = "60-90 min"
+icon = "bi-stopwatch"
 short_description = "Put time limits on async work, retry with backoff, and race futures with select!"
 tags = ["tokio", "async", "timeout", "select", "retry", "backoff", "batching"]
 learning_objectives = [

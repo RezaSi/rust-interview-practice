@@ -8,6 +8,7 @@ title = "Config Layering"
 difficulty = "Advanced"
 order = 4
 estimated_time = "75-90 min"
+icon = "bi-stack"
 short_description = "Merge defaults, a TOML file, environment variables and flags, and say where every value came from"
 tags = ["clap", "cli", "configuration", "toml", "environment", "validation"]
 learning_objectives = [

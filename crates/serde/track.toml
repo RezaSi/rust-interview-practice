@@ -5,6 +5,8 @@ crate_version = "1"
 repository = "https://github.com/serde-rs/serde"
 documentation = "https://serde.rs"
 category = "serialization"
+# Roughly the GitHub stars of the crate's repository; the web UI orders the tracks by it.
+stars = 11068
 prerequisites = ["structs", "enums", "traits", "lifetimes"]
 learning_path = [
     "challenge-1-derive-basics",

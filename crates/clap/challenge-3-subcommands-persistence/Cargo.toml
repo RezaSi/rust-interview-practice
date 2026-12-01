@@ -8,6 +8,7 @@ title = "Subcommands and Persistence"
 difficulty = "Intermediate"
 order = 3
 estimated_time = "60-90 min"
+icon = "bi-diagram-3"
 short_description = "Build an inventory CLI with nested subcommands, argument groups and a JSON file that survives between runs"
 tags = ["clap", "cli", "subcommands", "persistence", "json", "argument-groups"]
 learning_objectives = [

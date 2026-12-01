@@ -5,6 +5,8 @@ crate_version = "4"
 repository = "https://github.com/clap-rs/clap"
 documentation = "https://docs.rs/clap"
 category = "cli"
+# Roughly the GitHub stars of the crate's repository; the web UI orders the tracks by it.
+stars = 16959
 prerequisites = ["structs", "enums", "error-handling", "serde"]
 learning_path = [
     "challenge-1-basic-cli",

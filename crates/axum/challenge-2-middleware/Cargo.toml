@@ -8,6 +8,7 @@ title = "Middleware"
 difficulty = "Intermediate"
 order = 2
 estimated_time = "60-90 min"
+icon = "bi-layers"
 short_description = "Add request IDs, API key checks, rate limiting and CORS to an articles API"
 tags = ["axum", "middleware", "tower", "auth", "rate-limiting", "cors"]
 learning_objectives = [

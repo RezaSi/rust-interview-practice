@@ -5,6 +5,8 @@ crate_version = "0.8"
 repository = "https://github.com/tokio-rs/axum"
 documentation = "https://docs.rs/axum"
 category = "web"
+# Roughly the GitHub stars of the crate's repository; the web UI orders the tracks by it.
+stars = 28065
 prerequisites = ["ownership", "traits", "async-await", "serde"]
 learning_path = [
     "challenge-1-basic-routing",

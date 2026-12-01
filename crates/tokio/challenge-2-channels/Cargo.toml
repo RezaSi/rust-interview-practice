@@ -8,6 +8,7 @@ title = "Channels"
 difficulty = "Intermediate"
 order = 2
 estimated_time = "60-90 min"
+icon = "bi-arrow-left-right"
 short_description = "Build an actor, a fixed pool of workers and a broadcast topic with Tokio's channels"
 tags = ["tokio", "async", "mpsc", "oneshot", "broadcast", "actors"]
 learning_objectives = [

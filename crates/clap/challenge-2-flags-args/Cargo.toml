@@ -8,6 +8,7 @@ title = "Flags and Arguments"
 difficulty = "Intermediate"
 order = 2
 estimated_time = "45-60 min"
+icon = "bi-flag"
 short_description = "Build a file manager CLI with global flags, typed and repeated arguments, value checks and exit codes"
 tags = ["clap", "cli", "flags", "arguments", "value-parser", "files"]
 learning_objectives = [

@@ -8,6 +8,7 @@ title = "Derive Basics"
 difficulty = "Beginner"
 order = 1
 estimated_time = "30-45 min"
+icon = "bi-braces"
 short_description = "Map Rust structs to an API's JSON with derives and field attributes"
 tags = ["serde", "serde_json", "derive", "json", "attributes"]
 learning_objectives = [

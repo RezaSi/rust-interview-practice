@@ -5,6 +5,8 @@ crate_version = "1"
 repository = "https://github.com/tokio-rs/tokio"
 documentation = "https://docs.rs/tokio"
 category = "async"
+# Roughly the GitHub stars of the crate's repository; the web UI orders the tracks by it.
+stars = 33848
 prerequisites = ["ownership", "traits", "closures", "async-await"]
 learning_path = [
     "challenge-1-spawning-tasks",

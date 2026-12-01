@@ -8,6 +8,7 @@ title = "Custom Formats"
 difficulty = "Advanced"
 order = 3
 estimated_time = "60-90 min"
+icon = "bi-sliders"
 short_description = "Write values in formats derive can't produce: durations like 1h30m, validated newtypes, hex, and a type that accepts two shapes"
 tags = ["serde", "serde_json", "serialize-with", "visitor", "try-from", "newtypes"]
 learning_objectives = [
