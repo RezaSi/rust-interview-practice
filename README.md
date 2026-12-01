@@ -104,7 +104,7 @@ Turn practice into something closer to a real interview:
 
 **Interview Questions** - Follow-up questions based on how you solved the problem
 
-**Progressive Hints** - Four levels, from a nudge to a detailed explanation
+**Progressive Hints** - Three levels, from a nudge to a detailed explanation
 
 **Multi-LLM Support** - Gemini (free tier), OpenAI or Claude
 
@@ -162,7 +162,7 @@ echo "GEMINI_API_KEY=your_actual_api_key_here" >> .env
 
 The first build takes a few minutes. After that the web UI starts in seconds, and running a challenge's tests only recompiles your code.
 
-**After solving a challenge and pressing Submit:**
+**After solving a challenge and pressing Save:**
 - Your solution is saved to `challenge-N/submissions/yourusername/solution.rs` in your local clone
 - The web UI shows the git commands to commit and push it
 - Open a pull request to get on the scoreboard
