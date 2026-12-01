@@ -118,5 +118,5 @@ If you solved this challenge in the Go track:
 - [The Rust Book: Using Threads to Run Code Simultaneously](https://doc.rust-lang.org/book/ch16-01-threads.html)
 - [The Rust Book: Extensible Concurrency with `Send` and `Sync`](https://doc.rust-lang.org/book/ch16-04-extensible-concurrency-sync-and-send.html)
 - [`std::thread::scope`](https://doc.rust-lang.org/std/thread/fn.scope.html)
-- [`std::sync::atomic::AtomicUsize`](https://doc.rust-lang.org/std/sync/atomic/struct.AtomicUsize.html)
+- [`std::sync::atomic::AtomicUsize`](https://doc.rust-lang.org/std/sync/atomic/type.AtomicUsize.html)
 - [Rust Atomics and Locks](https://marabos.nl/atomics/) by Mara Bos, free to read online
