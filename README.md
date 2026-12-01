@@ -21,10 +21,16 @@ This is the Rust sibling of [Go Interview Practice](https://github.com/RezaSi/go
 
 ## Visual Overview
 
+### Interactive Challenge Platform
+
 <div align="center">
   <img src="./images/challenges.png" alt="Rust Interview Practice web UI - challenge library" width="90%">
-  <p><em>The challenge library in the local web UI</em></p>
+  <p><em>The challenge library in the local web UI: 30 classic challenges and 4 crate tracks</em></p>
 </div>
+
+---
+
+### Code & Test Experience
 
 <div align="center">
   <img src="./images/challenge.png" alt="Rust Interview Practice web UI - challenge" width="48%" style="margin-right: 2%;">
@@ -45,6 +51,24 @@ This is the Rust sibling of [Go Interview Practice](https://github.com/RezaSi/go
       </td>
     </tr>
   </table>
+</div>
+
+---
+
+### Crate Tracks
+
+<div align="center">
+  <img src="./images/crate-track.png" alt="Rust Interview Practice web UI - the tokio track" width="90%">
+  <p><em>Each crate track lists what to know first, where the crate is used, and its challenges in order</em></p>
+</div>
+
+---
+
+### Interview Simulator
+
+<div align="center">
+  <img src="./images/interview.png" alt="Rust Interview Practice web UI - interview simulator" width="90%">
+  <p><em>Timed mock interviews over the challenges you pick, with an AI assistant for reviews, questions and hints</em></p>
 </div>
 
 ---
@@ -120,11 +144,11 @@ Turn practice into something closer to a real interview:
 
 **Interview Questions** - Follow-up questions based on how you solved the problem
 
-**Progressive Hints** - Three levels, from a nudge to a detailed explanation
+**Progressive Hints** - Four levels, from a subtle nudge to a detailed explanation
 
 **Multi-LLM Support** - Gemini (free tier), OpenAI or Claude
 
-Add an API key to `web-ui/.env` to turn it on. See [AI_CONFIG.md](AI_CONFIG.md).
+Open **Interview Simulator** in the web UI, pick challenges and a time limit, and ask the AI assistant while the clock runs. Add an API key to `web-ui/.env` to turn it on. See [AI_CONFIG.md](AI_CONFIG.md).
 
 ## Learning with AI Agents
 
@@ -180,8 +204,8 @@ echo "GEMINI_API_KEY=your_actual_api_key_here" >> .env
 
 The first build takes a few minutes. After that the web UI starts in seconds, and running a challenge's tests only recompiles your code.
 
-**After solving a challenge and pressing Save:**
-- Your solution is saved to `challenge-N/submissions/yourusername/solution.rs` in your local clone
+**After your tests pass and you press Submit Solution:**
+- **Save to Filesystem** writes your solution to `challenge-N/submissions/yourusername/solution.rs` in your local clone
 - The web UI shows the git commands to commit and push it
 - Open a pull request to get on the scoreboard
 

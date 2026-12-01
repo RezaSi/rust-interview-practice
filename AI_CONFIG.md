@@ -1,6 +1,6 @@
 # AI Configuration
 
-The web UI can review your code, give hints and ask you interview questions, using Claude, Gemini or OpenAI. It's optional: without an API key, everything else works the same, and the AI buttons simply don't appear.
+The web UI's interview simulator has an AI assistant that reviews your code, gives hints and asks you interview questions, using Claude, Gemini or OpenAI. It's optional: without an API key, everything else works the same, and the assistant says how to turn it on.
 
 ## Setup
 
@@ -43,13 +43,15 @@ The variable names are the same as in the Go repository's web UI, so an existing
 
 ## What the AI Features Do
 
-- **Review my code**: a summary, issues with their severity and line, and suggestions, the way a senior Rust developer would review a pull request.
-- **Give me a hint**: three levels, from a nudge to a detailed explanation of the hardest part. It never writes the whole solution.
-- **Interview me**: follow-up questions about your solution, on complexity, edge cases and the choices you made.
+Open **Interview Simulator** in the web UI, pick challenges and a time limit, and start the interview. The **AI Assistant** tab next to the problem has three buttons:
+
+- **Get AI Code Review**: an overall score and a readability score, what an interviewer would say, issues with their type, severity and line, suggestions with examples, follow-up questions, and the time and space complexity, the way a senior Rust developer would review a pull request.
+- **Hint Lv1 to Lv4**: four levels, from a subtle nudge to a detailed explanation with a little code. A hint never writes the whole solution.
+- **Ask Interviewer Questions**: follow-up questions about your solution, on complexity, edge cases, ownership and the choices you made.
 
 ## What Gets Sent
 
-Only when you press one of the AI buttons, the web UI sends the challenge's description and the code in the editor to the provider you configured, directly from your machine. Nothing is sent anywhere else, and nothing is sent automatically.
+Only when you press one of the AI Assistant's buttons, the web UI sends the challenge's description and the code in the editor to the provider you configured, directly from your machine. Nothing is sent anywhere else, and nothing is sent automatically.
 
 ## Costs
 
@@ -57,7 +59,7 @@ Each request is billed by the provider at its usual rates, unless you're on a fr
 
 ## Troubleshooting
 
-- **The AI buttons don't appear.** The web UI didn't find a key. Check the variable's name, check that `.env` is in the folder you start the web UI from (or its parent), and restart it.
+- **The AI Assistant says AI is off.** The web UI didn't find a key. Check the variable's name, check that `.env` is in the folder you start the web UI from (or its parent), and restart it.
 - **"The AI provider answered 401".** The key is wrong or has been revoked.
 - **"The model declined to answer this request".** The provider's safety checks stopped the request. Rephrasing the code's comments, or trying again, usually helps.
 - **Requests time out.** The web UI waits up to three minutes for an answer; a slow network or an overloaded provider can take longer. Try again, or switch `AI_MODEL` to a faster model.
