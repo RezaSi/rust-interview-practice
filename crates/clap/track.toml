@@ -1,0 +1,22 @@
+name = "clap"
+display_name = "Clap"
+description = "The command-line argument parser most Rust CLIs use"
+crate_version = "4"
+repository = "https://github.com/clap-rs/clap"
+documentation = "https://docs.rs/clap"
+category = "cli"
+prerequisites = ["structs", "enums", "error-handling", "serde"]
+learning_path = [
+    "challenge-1-basic-cli",
+    "challenge-2-flags-args",
+    "challenge-3-subcommands-persistence",
+    "challenge-4-config-layering",
+]
+tags = ["cli", "command-line", "terminal", "configuration"]
+estimated_time = "3-5 hours"
+real_world_usage = [
+    "Developer tools and build scripts",
+    "DevOps and deployment tools",
+    "Database and migration tools",
+    "Command-line clients for web APIs",
+]

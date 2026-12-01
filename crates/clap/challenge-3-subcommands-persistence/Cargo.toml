@@ -1,0 +1,36 @@
+[package]
+name = "clap-challenge-3"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Subcommands and Persistence"
+difficulty = "Intermediate"
+order = 3
+estimated_time = "60-90 min"
+short_description = "Build an inventory CLI with nested subcommands, argument groups and a JSON file that survives between runs"
+tags = ["clap", "cli", "subcommands", "persistence", "json", "argument-groups"]
+learning_objectives = [
+    "Nest subcommands, and share a global option between all of them",
+    "Require at least one of several flags with an argument group",
+    "Keep data in a JSON file between runs, saved so that a crash can't corrupt it",
+    "Print aligned tables, and parse money into whole cents",
+]
+
+[lib]
+name = "clap_challenge_3"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]
+clap = { version = "4.6", features = ["derive"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# The starter code doesn't use these yet; your solution will.
+[lints.cargo]
+unused_dependencies = "allow"

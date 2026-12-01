@@ -1,0 +1,34 @@
+[package]
+name = "clap-challenge-1"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Basic CLI"
+difficulty = "Beginner"
+order = 1
+estimated_time = "30-45 min"
+short_description = "Build a small task manager CLI with clap's derive API: subcommands, help, version and errors"
+tags = ["clap", "cli", "derive", "subcommands", "help"]
+learning_objectives = [
+    "Describe a command line with clap's derive API: a parser struct and a subcommand enum",
+    "Get help, version and usage errors for free, and route each to the right output",
+    "Take a positional argument and a flag with a fixed set of values",
+    "Write a CLI as a function of its arguments, so it can be tested without a process",
+]
+
+[lib]
+name = "clap_challenge_1"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]
+clap = { version = "4.6", features = ["derive"] }
+
+# The starter code doesn't use clap yet; your solution will.
+[lints.cargo]
+unused_dependencies = "allow"
