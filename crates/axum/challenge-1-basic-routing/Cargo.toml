@@ -1,0 +1,36 @@
+[package]
+name = "axum-challenge-1"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Basic Routing"
+difficulty = "Beginner"
+order = 1
+estimated_time = "45-60 min"
+short_description = "Build a user management REST API: routes, path and query parameters, JSON bodies and shared state"
+tags = ["axum", "routing", "rest-api", "json", "state"]
+learning_objectives = [
+    "Route GET, POST, PUT and DELETE requests to async handlers",
+    "Read path parameters, query strings and JSON bodies with extractors",
+    "Share an in-memory store between handlers with State",
+    "Answer every request, errors included, with one consistent JSON shape",
+]
+
+[lib]
+name = "axum_challenge_1"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]
+axum = "0.8"
+serde = { version = "1.0", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1.0"
+tokio = { version = "1.54", features = ["macros", "rt"] }
+tower = { version = "0.5", features = ["util"] }

@@ -1,0 +1,36 @@
+[package]
+name = "axum-challenge-3"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Validation and Errors"
+difficulty = "Intermediate"
+order = 3
+estimated_time = "75-90 min"
+short_description = "Validate a product catalog's input field by field, and answer every failure with the right status and a useful error"
+tags = ["axum", "validation", "error-handling", "into-response", "extractors"]
+learning_objectives = [
+    "Turn raw input into a validated type, and report every problem at once with the field it's in",
+    "Write an error type that implements IntoResponse and maps each failure to its status code",
+    "Take over axum's extractor rejections with a custom extractor",
+    "Process a batch where some items fail, and report which ones and why",
+]
+
+[lib]
+name = "axum_challenge_3"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]
+axum = "0.8"
+serde = { version = "1.0", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1.0"
+tokio = { version = "1.54", features = ["macros", "rt"] }
+tower = { version = "0.5", features = ["util"] }

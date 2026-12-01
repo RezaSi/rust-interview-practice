@@ -1,0 +1,43 @@
+[package]
+name = "axum-challenge-4"
+edition = "2024"
+# jsonwebtoken 12 needs Rust 1.88.
+rust-version = "1.88"
+
+[package.metadata.challenge]
+title = "Authentication"
+difficulty = "Advanced"
+order = 4
+estimated_time = "90-120 min"
+short_description = "Register and log in users with bcrypt and JWTs, protect routes, and check roles"
+tags = ["axum", "authentication", "jwt", "bcrypt", "authorization", "security"]
+learning_objectives = [
+    "Hash passwords with bcrypt, and never store or return them in plain text",
+    "Issue and verify JSON Web Tokens, and reject the tokens that shouldn't work",
+    "Write an extractor that authenticates a request and hands the handler the current user",
+    "Authorize by role, from the user's current role rather than a stale claim",
+]
+
+[lib]
+name = "axum_challenge_4"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]
+axum = "0.8"
+bcrypt = "0.19"
+jsonwebtoken = { version = "12.0", default-features = false, features = ["rust_crypto"] }
+serde = { version = "1.0", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1.0"
+tokio = { version = "1.54", features = ["macros", "rt"] }
+tower = { version = "0.5", features = ["util"] }
+
+# The starter code doesn't use bcrypt or jsonwebtoken yet; your solution will.
+[lints.cargo]
+unused_dependencies = "allow"

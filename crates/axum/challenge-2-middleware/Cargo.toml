@@ -1,0 +1,43 @@
+[package]
+name = "axum-challenge-2"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Middleware"
+difficulty = "Intermediate"
+order = 2
+estimated_time = "60-90 min"
+short_description = "Add request IDs, API key checks, rate limiting and CORS to an articles API"
+tags = ["axum", "middleware", "tower", "auth", "rate-limiting", "cors"]
+learning_objectives = [
+    "Write middleware with axum::middleware::from_fn, and pass data on through request extensions",
+    "Protect some routes and not others, with middleware or extractors",
+    "Order layers so that every response, rejections included, gets the same treatment",
+    "Use tower-http's CorsLayer, and rate-limit clients with a clock tests can control",
+]
+
+[lib]
+name = "axum_challenge_2"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]
+axum = "0.8"
+serde = { version = "1.0", features = ["derive"] }
+tokio = { version = "1.54", features = ["time"] }
+tower-http = { version = "0.7", features = ["cors"] }
+
+[dev-dependencies]
+serde_json = "1.0"
+# test-util lets the tests pause Tokio's clock and move it forward.
+tokio = { version = "1.54", features = ["macros", "rt", "test-util"] }
+tower = { version = "0.5", features = ["util"] }
+
+# The starter code doesn't use tokio or tower-http yet; your solution will.
+[lints.cargo]
+unused_dependencies = "allow"

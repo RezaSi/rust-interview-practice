@@ -1,0 +1,22 @@
+name = "axum"
+display_name = "Axum"
+description = "A web framework built on Tokio, tower and hyper, from the Tokio project"
+crate_version = "0.8"
+repository = "https://github.com/tokio-rs/axum"
+documentation = "https://docs.rs/axum"
+category = "web"
+prerequisites = ["ownership", "traits", "async-await", "serde"]
+learning_path = [
+    "challenge-1-basic-routing",
+    "challenge-2-middleware",
+    "challenge-3-validation-errors",
+    "challenge-4-authentication",
+]
+tags = ["web", "http", "rest-api", "middleware", "authentication"]
+estimated_time = "4-6 hours"
+real_world_usage = [
+    "REST and JSON APIs",
+    "Backends for web and mobile apps",
+    "Internal services and admin tools",
+    "API gateways and proxies",
+]
