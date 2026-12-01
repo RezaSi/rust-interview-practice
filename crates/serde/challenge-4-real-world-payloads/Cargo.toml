@@ -1,0 +1,35 @@
+[package]
+name = "serde-challenge-4"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Real-World Payloads"
+difficulty = "Advanced"
+order = 4
+estimated_time = "60-90 min"
+short_description = "Read messy production data: extra keys, renamed fields, borrowed strings, bad lines and payloads that must stay byte-for-byte"
+tags = ["serde", "serde_json", "flatten", "zero-copy", "ndjson", "raw-value"]
+learning_objectives = [
+    "Keep the keys a struct doesn't name with #[serde(flatten)], and accept old field names with alias",
+    "Borrow strings from the input instead of copying them, with &str and Cow",
+    "Read line-by-line data and keep going past bad lines, reporting where they were",
+    "Deserialize only the fields you need, and pass JSON through untouched with RawValue",
+]
+
+[lib]
+name = "serde_challenge_4"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = { version = "1.0", features = ["raw_value"] }
+
+# The starter code doesn't use serde's derives yet; your solution will.
+[lints.cargo]
+unused_dependencies = "allow"

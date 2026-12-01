@@ -1,0 +1,22 @@
+name = "serde"
+display_name = "Serde"
+description = "The framework most Rust code uses to read and write JSON, TOML, YAML and other data formats"
+crate_version = "1"
+repository = "https://github.com/serde-rs/serde"
+documentation = "https://serde.rs"
+category = "serialization"
+prerequisites = ["structs", "enums", "traits", "lifetimes"]
+learning_path = [
+    "challenge-1-derive-basics",
+    "challenge-2-enum-representations",
+    "challenge-3-custom-formats",
+    "challenge-4-real-world-payloads",
+]
+tags = ["serialization", "json", "derive", "data-formats"]
+estimated_time = "3-5 hours"
+real_world_usage = [
+    "REST API clients and servers",
+    "Configuration files",
+    "Webhooks, message queues and event streams",
+    "Log processing and data exports",
+]

@@ -1,0 +1,35 @@
+[package]
+name = "serde-challenge-2"
+edition = "2024"
+rust-version = "1.85"
+
+[package.metadata.challenge]
+title = "Enum Representations"
+difficulty = "Intermediate"
+order = 2
+estimated_time = "45-60 min"
+short_description = "Read and write enums in the four JSON shapes serde supports: external, internal, adjacent and untagged"
+tags = ["serde", "serde_json", "enums", "tagging", "untagged"]
+learning_objectives = [
+    "Pick an enum representation to match a JSON format: externally, internally or adjacently tagged, or untagged",
+    "Rename variants and the fields inside them",
+    "Accept event types you don't know yet with #[serde(other)]",
+    "Know what each representation costs: buffering, lost error positions, vague untagged errors",
+]
+
+[lib]
+name = "serde_challenge_2"
+path = "src/lib.rs"
+doctest = false
+
+[[test]]
+name = "solution_test"
+path = "tests/solution_test.rs"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# The starter code doesn't derive anything with serde yet; your solution will.
+[lints.cargo]
+unused_dependencies = "allow"
