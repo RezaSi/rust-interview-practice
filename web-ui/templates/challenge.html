@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ challenge.title }} - Rust Interview Practice{% endblock %}
+{% block content %}
+<div id="challenge" data-challenge="{{ challenge.id }}" data-ai="{{ "on" if ai_enabled else "off" }}">
+  <p class="crumbs">
+    <a href="/">Challenges</a>
+    {% if track %} / <a href="/tracks/{{ track.name }}">{{ track.display_name }}</a>{% endif %}
+  </p>
+  <h1>{{ challenge.title }} <span class="badge {{ challenge.difficulty|lower }}">{{ challenge.difficulty }}</span></h1>
+  {% if challenge.estimated_time %}<p class="muted">About {{ challenge.estimated_time }}</p>{% endif %}
+
+  <div class="columns">
+    <section class="docs">
+      <div class="tabs" role="tablist">
+        <button type="button" data-tab="readme" class="active">Challenge</button>
+        <button type="button" data-tab="hints">Hints</button>
+        <button type="button" data-tab="learning">Learning</button>
+        <button type="button" data-tab="scores">Scoreboard</button>
+      </div>
+      <article id="tab-readme" class="tab active markdown">{{ challenge.readme_html|safe }}</article>
+      <article id="tab-hints" class="tab markdown">{{ challenge.hints_html|safe }}</article>
+      <article id="tab-learning" class="tab markdown">{{ challenge.learning_html|safe }}</article>
+      <article id="tab-scores" class="tab">
+        {% if challenge.scoreboard %}
+        <table class="list">
+          <thead><tr><th>User</th><th>Passed</th><th>Total</th></tr></thead>
+          <tbody>
+          {% for row in challenge.scoreboard %}
+            <tr><td>{{ row.username }}</td><td>{{ row.passed }}</td><td>{{ row.total }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="muted">Nobody has solved this one yet.</p>
+        {% endif %}
+      </article>
+    </section>
+
+    <section class="workbench">
+      <div class="toolbar">
+        <label>GitHub username <input id="username" autocomplete="username" spellcheck="false" placeholder="your-username"></label>
+        <span class="buttons">
+          <button type="button" id="run" class="primary" title="Ctrl+Enter or Cmd+Enter">Run tests</button>
+          <button type="button" id="save">Save</button>
+          <button type="button" id="reset">Reset</button>
+        </span>
+      </div>
+      <textarea id="code" spellcheck="false" aria-label="Your solution">{{ challenge.starter_code }}</textarea>
+      <textarea id="starter" hidden>{{ challenge.starter_code }}</textarea>
+      <div id="status" role="status"></div>
+      <div id="results"></div>
+
+      {% if ai_enabled %}
+      <div class="ai">
+        <h2>Ask AI</h2>
+        <p class="muted">Sends the challenge and your code to the AI provider you configured.</p>
+        <span class="buttons">
+          <button type="button" id="ai-review">Review my code</button>
+          <select id="ai-level" aria-label="How much help">
+            <option value="1">A nudge</option>
+            <option value="2">A specific hint</option>
+            <option value="3">A detailed hint</option>
+          </select>
+          <button type="button" id="ai-hint">Give me a hint</button>
+          <button type="button" id="ai-questions">Interview me</button>
+        </span>
+        <div id="ai-output"></div>
+      </div>
+      {% else %}
+      <p class="muted">AI reviews and hints are off. AI_CONFIG.md in the repository explains how to turn them on.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

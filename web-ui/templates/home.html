@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="intro">
+  <h1>Practice Rust the way you'll use it at work</h1>
+  <p>Pick a challenge, write your solution in the editor, and run the same tests the scoreboard uses. When they pass, save it to your submissions folder and open a pull request.</p>
+</section>
+
+<h2>Classic challenges</h2>
+<table class="list">
+  <thead><tr><th>#</th><th>Challenge</th><th>Difficulty</th><th>Topics</th><th>Solved by</th></tr></thead>
+  <tbody>
+  {% for item in classic %}
+    <tr>
+      <td>{{ item.challenge.number }}</td>
+      <td><a href="/challenge/{{ item.challenge.id }}">{{ item.challenge.title }}</a></td>
+      <td><span class="badge {{ item.challenge.difficulty|lower }}">{{ item.challenge.difficulty }}</span></td>
+      <td class="tags">{{ item.challenge.tags|join(", ") }}</td>
+      <td>{{ item.solved }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Crate tracks</h2>
+<div class="cards">
+{% for item in tracks %}
+  <a class="card" href="/tracks/{{ item.track.name }}">
+    <h3>{{ item.track.display_name }}</h3>
+    <p>{{ item.track.description }}</p>
+    <p class="muted">{{ item.count }} challenges</p>
+  </a>
+{% endfor %}
+</div>
+{% endblock %}

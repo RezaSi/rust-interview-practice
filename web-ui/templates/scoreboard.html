@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Scoreboard - Rust Interview Practice{% endblock %}
+{% block content %}
+<h1>Scoreboard</h1>
+<p class="muted">From the SCOREBOARD.md files in your copy of the repository. Pull to see the latest.</p>
+
+<h2>Classic challenges</h2>
+{% if classic %}
+<table class="list">
+  <thead><tr><th>Rank</th><th>User</th><th>Completed</th></tr></thead>
+  <tbody>
+  {% for entry in classic %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td><img class="avatar" src="https://github.com/{{ entry[0] }}.png?size=40" alt="" width="20" height="20"> {{ entry[0] }}</td>
+      <td>{{ entry[1] }} / {{ classic_total }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No solutions yet.</p>
+{% endif %}
+
+{% for item in tracks %}
+<h2>{{ item.track.display_name }}</h2>
+{% if item.board %}
+<table class="list">
+  <thead><tr><th>Rank</th><th>User</th><th>Completed</th></tr></thead>
+  <tbody>
+  {% for entry in item.board %}
+    <tr><td>{{ loop.index }}</td><td>{{ entry[0] }}</td><td>{{ entry[1] }} / {{ item.total }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No solutions yet.</p>
+{% endif %}
+{% endfor %}
+{% endblock %}

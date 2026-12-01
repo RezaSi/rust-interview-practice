@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ track.display_name }} - Rust Interview Practice{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="/">Challenges</a></p>
+<h1>{{ track.display_name }}</h1>
+<p>{{ track.description }}</p>
+<table class="list">
+  <thead><tr><th>#</th><th>Challenge</th><th>Difficulty</th><th>Time</th></tr></thead>
+  <tbody>
+  {% for challenge in challenges %}
+    <tr>
+      <td>{{ challenge.number }}</td>
+      <td><a href="/challenge/{{ challenge.id }}">{{ challenge.title }}</a>{% if challenge.short_description %}<br><span class="muted">{{ challenge.short_description }}</span>{% endif %}</td>
+      <td><span class="badge {{ challenge.difficulty|lower }}">{{ challenge.difficulty }}</span></td>
+      <td>{{ challenge.estimated_time or "" }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<article class="markdown">{{ readme|safe }}</article>
+{% endblock %}

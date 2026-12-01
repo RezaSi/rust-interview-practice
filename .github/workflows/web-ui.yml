@@ -1,0 +1,48 @@
+name: Web UI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web-ui/**"
+      - "Cargo.lock"
+      - ".github/workflows/web-ui.yml"
+  pull_request:
+    paths:
+      - "web-ui/**"
+      - "Cargo.lock"
+      - ".github/workflows/web-ui.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build and test the web UI
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Cache the build
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: web-ui-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: web-ui-${{ runner.os }}-
+
+      - name: Check formatting
+        run: cargo fmt -p web-ui --check
+
+      - name: Run clippy
+        run: cargo clippy -p web-ui --all-targets -- -D warnings
+
+      - name: Run the tests
+        run: cargo test -p web-ui
