@@ -129,6 +129,8 @@ Agents can practice here too. Ask yours to "practice on the concurrency challeng
 
 `rust-code-review` and `go-to-rust` are useful outside this repo too. Copy them into `~/.claude/skills/` (or your agent's skills folder) to use them in your own projects.
 
+Agents that look for an index first will find one in [`llms.txt`](llms.txt).
+
 ---
 
 ## Quick Start

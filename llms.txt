@@ -1,0 +1,39 @@
+# Rust Interview Practice
+
+> Practice Rust with interview-style challenges and crate tracks (tokio, axum, serde, clap). Every challenge is a small library crate with starter code and tests; `cargo test` decides when a solution is done, and CI keeps public scoreboards. The repository is set up so that coding agents tutor learners instead of solving the challenges for them, and agents can practice on the challenges themselves.
+
+Paths below are relative to the repository root. On GitHub: https://github.com/RezaSi/rust-interview-practice
+
+## Start here
+
+- [AGENTS.md](AGENTS.md): how to behave in this repository: teach rather than solve, where solutions go, commands, conventions
+- [README.md](README.md): what the project is, the challenge list, how to submit
+- [CONTRIBUTING.md](CONTRIBUTING.md): submitting solutions and adding challenges
+
+## Skills
+
+- [.claude/skills/rust-tutor/SKILL.md](.claude/skills/rust-tutor/SKILL.md): guide a learner through a challenge without handing over the answer
+- [.claude/skills/rust-practice/SKILL.md](.claude/skills/rust-practice/SKILL.md): practice on the challenges yourself, and keep notes
+- [.claude/skills/rust-code-review/SKILL.md](.claude/skills/rust-code-review/SKILL.md): review Rust code like a senior Rust developer
+- [.claude/skills/rust-interviewer/SKILL.md](.claude/skills/rust-interviewer/SKILL.md): run a mock interview around a challenge
+- [.claude/skills/go-to-rust/SKILL.md](.claude/skills/go-to-rust/SKILL.md): move Go knowledge or Go code to idiomatic Rust
+- [.claude/skills/challenge-author/SKILL.md](.claude/skills/challenge-author/SKILL.md): conventions for adding or fixing a challenge
+
+## Challenges
+
+- `challenge-1/` to `challenge-30/`: classic challenges, beginner to advanced
+- [crates/README.md](crates/README.md): the crate tracks, each a series of four challenges about one library
+- Each challenge folder has `README.md` (the task), `src/lib.rs` (starter code), `tests/solution_test.rs` (the tests), `hints.md`, `learning.md` (concepts and a "Coming from Go" section) and `SCOREBOARD.md`
+- Metadata (title, difficulty, tags) is in each challenge's `Cargo.toml`, under `[package.metadata.challenge]`
+
+## Running things
+
+- `./create_submission.sh <challenge>`: copy the starter code to `<challenge>/submissions/<username>/solution.rs`
+- `cd <challenge>/submissions/<username> && cargo test`: test a solution
+- [scripts/README.md](scripts/README.md): the test runner, challenge checks, scoreboards and badges
+- [web-ui/README.md](web-ui/README.md): the local web app, and its JSON API for running tests
+
+## Optional
+
+- [AI_CONFIG.md](AI_CONFIG.md): AI reviews and hints in the web UI
+- [docs/profile-badges-guide.md](docs/profile-badges-guide.md): profile badges for people who solved challenges
