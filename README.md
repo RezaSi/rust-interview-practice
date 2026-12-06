@@ -349,6 +349,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the details.
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
+The MIT License covers the code and the challenges. It doesn't cover the project's name: you're welcome to fork it, run your own copy or build something new on it, but please don't call your version "Rust Interview Practice" or present it as the official project.
+
 ## Stargazers over time
 
 <a href="https://www.star-history.com/?repos=RezaSi%2Frust-interview-practice&type=date&legend=top-left">
